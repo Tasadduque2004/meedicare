@@ -751,3 +751,111 @@ if (customLoginForm) {
 
 
 
+
+// =========================================================
+// BROWSER HISTORY ROUTER (MULTI-STEP NAVIGATION & SAFE BACK)
+// =========================================================
+const VIEW_HASH_MAP = {
+  dashboardView: "dashboard",
+  networkView: "network",
+  auditView: "audit"
+};
+
+const HASH_VIEW_MAP = {
+  dashboard: { id: "dashboardView", title: "Command Dashboard" },
+  network: { id: "networkView", title: "District Hub Network" },
+  audit: { id: "auditView", title: "Procurement & Audit Log" }
+};
+
+let isPoppingHistory = false;
+
+function pushAppRoute(routeHash) {
+  if (isPoppingHistory) return;
+  const cleanHash = routeHash.startsWith("#") ? routeHash : `#${routeHash}`;
+  if (window.location.hash !== cleanHash) {
+    history.pushState({ route: cleanHash }, "", cleanHash);
+  }
+}
+
+// Wrap openCommandCenter so opening Dashboard pushes #dashboard to history
+const _origOpenCommandCenter = openCommandCenter;
+openCommandCenter = function (skipPush = false) {
+  _origOpenCommandCenter();
+  if (!skipPush) pushAppRoute(`#dashboard/${state.activeClinic}`);
+};
+
+// Wrap showLandingScreen so returning to Home pushes #home to history
+const _origShowLandingScreen = showLandingScreen;
+showLandingScreen = function (skipPush = false) {
+  _origShowLandingScreen();
+  if (!skipPush) pushAppRoute("#home");
+};
+
+// Wrap switchView so clicking Dashboard / Network / Audit pushes new history entry
+const _origSwitchView = switchView;
+switchView = function (viewId, titleText, skipPush = false) {
+  _origSwitchView(viewId, titleText);
+  if (!skipPush) {
+    const slug = VIEW_HASH_MAP[viewId] || "dashboard";
+    pushAppRoute(`#${slug}/${state.activeClinic}`);
+  }
+};
+
+// Wrap switchFacility so switching clinics (PHC / CHC / HQ) pushes history entry
+const _origSwitchFacility = switchFacility;
+switchFacility = function (clinicId, skipPush = false) {
+  _origSwitchFacility(clinicId);
+  if (!skipPush) {
+    const activeBtn = document.querySelector(".nav-item.active");
+    const slug = activeBtn ? (VIEW_HASH_MAP[activeBtn.getAttribute("data-view")] || "dashboard") : "dashboard";
+    pushAppRoute(`#${slug}/${clinicId}`);
+  }
+};
+
+// Also push #login when Auth Modal opens so Back button closes the modal cleanly
+if (typeof openAuthModal === "function") {
+  const _origOpenAuthModal = openAuthModal;
+  openAuthModal = function () {
+    _origOpenAuthModal();
+    pushAppRoute("#login");
+  };
+}
+
+// Handle Browser Back / Forward Button (popstate)
+window.addEventListener("popstate", () => {
+  isPoppingHistory = true;
+  try {
+    const raw = (window.location.hash || "#home").replace(/^#/, "");
+    const [section, clinicSlug] = raw.split("/");
+    const authModal = document.getElementById("authModal");
+
+    if (section === "login") {
+      if (authModal) authModal.classList.remove("hidden-screen");
+      return;
+    }
+
+    if (authModal && !authModal.classList.contains("hidden-screen")) {
+      authModal.classList.add("hidden-screen");
+    }
+
+    if (!section || section === "home") {
+      _origShowLandingScreen();
+      return;
+    }
+
+    // Otherwise restore Command Center + exact tab + exact clinic
+    _origOpenCommandCenter();
+    if (clinicSlug && state.facilities[clinicSlug] && state.activeClinic !== clinicSlug) {
+      _origSwitchFacility(clinicSlug);
+    }
+    const targetView = HASH_VIEW_MAP[section] || HASH_VIEW_MAP.dashboard;
+    _origSwitchView(targetView.id, targetView.title);
+  } finally {
+    isPoppingHistory = false;
+  }
+});
+
+// Initialize clean base history entry on first load so Back never exits immediately
+if (!window.location.hash) {
+  history.replaceState({ route: "#home" }, "", "#home");
+}
