@@ -290,3 +290,13 @@ if (emailAuthForm) {
 
 initFirebaseServices();
 
+
+document.addEventListener("click", function (e) {
+  const demoEl = e.target.closest(".quick-demo-btn");
+  if (!demoEl) return;
+  if (demoEl.tagName === "A" && demoEl.getAttribute("href")) {
+    return;
+  }
+  e.preventDefault();
+  window.location.href = "dashboard.html?demo=1";
+}, { passive: false });
