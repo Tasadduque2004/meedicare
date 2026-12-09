@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=34" />
+  <link rel="stylesheet" href="styles.css?v=40" />
 </head>
 <body class="dark-mode">
   <!-- Deep Midnight-Teal Ambient Aura & Precision Grid -->
@@ -41,8 +41,8 @@
         <a href="#faqSection" class="nav-link">Clinical FAQ</a>
         <a href="#privacySection" class="nav-link">Privacy &amp; Ethics</a>
         <button type="button" id="landingThemeBtn" class="btn btn-glass-sm">Theme</button>
-        <button type="button" id="homeGuestBtn" class="btn btn-glass-sm quick-demo-btn">Guest Demo</button>
-        <button type="button" id="homeAuthBtn" class="btn btn-primary open-auth-btn">Sign In / Get Started &rarr;</button>
+        <button type="button" id="homeGuestBtn" href="dashboard.html?demo=1" class="btn btn-glass-sm" style="text-decoration:none;">Guest Demo</a>
+        <button type="button" id="homeAuthBtn" href="login.html" class="btn btn-primary" style="text-decoration:none;">Sign In / Get Started &rarr;</a>
         <button type="button" id="homeSignOutBtn" class="btn btn-ghost hidden-screen">Sign Out</button>
       </nav>
     </header>
@@ -60,8 +60,8 @@
           Enterprise forecasting powered by <strong>Holt-Winters Exponential Smoothing</strong>, <strong>Z-Score Dynamic Safety Buffers</strong>, and real-time <strong>Firestore Multi-Clinic Sync</strong> for rural Primary Health Centers.
         </p>
         <div class="hero-actions">
-          <button type="button" class="btn btn-hero open-auth-btn">Sign In with Google / Email</button>
-          <button type="button" class="btn btn-white-pill quick-demo-btn">Try Instant Guest Demo</button>
+          <button type="button" href="login.html" class="btn btn-hero" style="text-decoration:none;">Sign In with Google / Email</a>
+          <button type="button" href="dashboard.html?demo=1" class="btn btn-white-pill" style="text-decoration:none;">Try Instant Guest Demo</a>
         </div>
       </div>
 
@@ -175,8 +175,8 @@
         <div class="landing-bottom-cta">
           <div><strong>Ready to inspect live district telemetry?</strong><span class="cta-sub">Sign in with Firebase or launch the instant Guest Demo mode.</span></div>
           <div style="display:flex;gap:0.65rem;flex-wrap:wrap;">
-            <button type="button" class="btn btn-white-pill quick-demo-btn">Guest Demo</button>
-            <button type="button" class="btn btn-hero open-auth-btn">Sign In / Get Started &rarr;</button>
+            <button type="button" href="dashboard.html?demo=1" class="btn btn-white-pill" style="text-decoration:none;">Guest Demo</a>
+            <button type="button" href="login.html" class="btn btn-hero" style="text-decoration:none;">Sign In / Get Started &rarr;</a>
           </div>
         </div>
       </div>
@@ -485,11 +485,12 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
-  <script src="engine.js?v=34"></script>
-  <script src="app.js?v=34"></script>
-  <script src="firebase-auth.js?v=34"></script>
+  <script src="engine.js?v=40"></script>
+  <script src="app.js?v=40"></script>
+  <script src="firebase-auth.js?v=40"></script>
 </body>
 </html>
+
 
 
 

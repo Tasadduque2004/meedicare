@@ -58,7 +58,7 @@ function initFirebaseServices() {
           updateSyncBadge("Firestore Cloud Active", `Synced: ${user.email}`);
           await loadInventoryFromFirestore(user.uid);
           closeAuthModal();
-          openCommandCenter();
+          if (window.__REDIRECT_TO_DASHBOARD_ON_AUTH__) { window.location.href = "dashboard.html"; } else if (typeof openCommandCenter === "function") { openCommandCenter(); }
         } else {
           setSidebarUser("Guest Evaluator", "Demo Sandbox Mode", "Sign In");
           updateSyncBadge("Edge Demo Sandbox", "Ready for telemetry");
@@ -120,7 +120,7 @@ function enterGuestDemoMode() {
   setSidebarUser("Guest Evaluator", "No-Login Demo Mode", "Sign In");
   updateSyncBadge("Edge Demo Sandbox", "Local Storage Active");
   closeAuthModal();
-  openCommandCenter();
+  if (window.__REDIRECT_TO_DASHBOARD_ON_AUTH__) { window.location.href = "dashboard.html"; } else if (typeof openCommandCenter === "function") { openCommandCenter(); }
   logAudit("Started instant Guest Demo session (no login required).");
   showToast("Welcome! Exploring in Instant Guest Demo Mode.");
 }
@@ -137,7 +137,7 @@ async function handleSignOutToHome() {
   currentAuthUser = null;
   syncHomeNavbarAuthState(null);
   closeAuthModal();
-  showLandingScreen(true);
+  if (window.location.pathname.endsWith("dashboard.html")) { window.location.href = "index.html"; } else if (typeof showLandingScreen === "function") { showLandingScreen(true); }
   history.replaceState({ route: "#home" }, "", "#home");
   window.scrollTo({ top: 0, behavior: "smooth" });
   showToast("Signed out safely. Returned to Home Page.");
@@ -185,7 +185,7 @@ saveState = function () {
 document.addEventListener("click", async (e) => {
   if (e.target.closest(".resume-dashboard-btn")) {
     e.preventDefault();
-    openCommandCenter();
+    if (window.__REDIRECT_TO_DASHBOARD_ON_AUTH__) { window.location.href = "dashboard.html"; } else if (typeof openCommandCenter === "function") { openCommandCenter(); }
     return;
   }
 
@@ -289,3 +289,4 @@ if (emailAuthForm) {
 }
 
 initFirebaseServices();
+

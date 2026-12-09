@@ -1,0 +1,267 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Command Center — MedGuard AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=40" />
+</head>
+<body class="dark-mode">
+  <div class="bg-canvas" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="grid-overlay"></div>
+  </div>
+
+  <div id="appScreen" class="app-shell">
+    <aside class="sidebar" role="navigation" aria-label="Primary Navigation">
+      <div class="sidebar-brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+        </div>
+        <div>
+          <span class="brand-title">MedGuard<span class="accent">AI</span></span>
+          <span class="brand-sub">Last-Mile Supply OS</span>
+        </div>
+      </div>
+
+      <div class="sidebar-user-card">
+        <div class="user-avatar" id="userAvatar">GD</div>
+        <div class="user-meta">
+          <strong id="activeUserName">Guest Evaluator</strong>
+          <small id="activeUserRole">Demo Sandbox Mode</small>
+        </div>
+        <button type="button" id="authActionSidebarBtn" class="btn-switch-role" title="Sign In or Sign Out">Sign In</button>
+      </div>
+
+      <div class="sidebar-section">
+        <label for="clinicSelect" class="nav-label">ACTIVE FACILITY</label>
+        <select id="clinicSelect" class="sidebar-select">
+          <option value="PHC-Rampur">PHC Rampur (Rural Block)</option>
+          <option value="CHC-Block-HQ">CHC Block HQ (Regional Hub)</option>
+          <option value="District-Depot">District Cold-Chain Depot</option>
+        </select>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Dashboard Sections">
+        <button type="button" class="nav-item active" data-view="dashboardView"><span>Command Dashboard</span><kbd>1</kbd></button>
+        <button type="button" class="nav-item" data-view="networkView"><span>District Hub Network</span><kbd>2</kbd></button>
+        <button type="button" class="nav-item" data-view="auditView"><span>Procurement &amp; Audit Log</span><kbd>3</kbd></button>
+      </nav>
+
+      <div class="sidebar-cta">
+        <span class="cta-tag">AUTONOMOUS OPTIMIZER</span>
+        <p>Rebalance all critical deficits from surplus CHC hubs in 1 click.</p>
+        <button id="autoResolveBtn" type="button" class="btn btn-glow">Auto-Resolve Stockouts</button>
+      </div>
+
+      <div class="sidebar-footer">
+        <a href="index.html" class="btn btn-sidebar-back" style="display:block;text-decoration:none;">&larr; Home Page</a>
+        <div class="engine-status">
+          <span class="pulse-dot" aria-hidden="true"></span>
+          <div><strong id="syncStatusTitle">Edge + Firestore Sync</strong><small id="syncStatusSub">Ready for telemetry</small></div>
+        </div>
+      </div>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar" role="banner">
+        <div class="topbar-left">
+          <h1 id="pageTitle">Command Dashboard</h1>
+          <span id="contextBadge" class="context-pill">PHC-Rampur &bull; Monsoon Surge</span>
+        </div>
+        <div class="topbar-right">
+          <div class="surge-control" title="Simulate sudden patient outbreak surge in real time">
+            <label for="surgeSlider">Outbreak Surge: <strong id="surgeValue" class="mono">+0%</strong></label>
+            <input type="range" id="surgeSlider" min="0" max="100" step="10" value="0" />
+          </div>
+          <select id="regionSelect" class="top-select" aria-label="Select supply scenario">
+            <option value="rural_monsoon">Monsoon Surge (+35% Burn, 5d Lead)</option>
+            <option value="urban_peri">Normal Supply (Baseline, 2d Lead)</option>
+            <option value="remote_hill">Remote Hill Terrain (6d Lead, Cold-Chain)</option>
+          </select>
+          <button id="simulateDayBtn" class="btn btn-secondary" type="button">+ Simulate 24h</button>
+          <button id="exportOrderBtn" class="btn btn-primary" type="button">Export Indent (.CSV)</button>
+          <button id="themeToggleBtn" class="btn btn-ghost" type="button">Theme</button>
+        </div>
+      </header>
+
+      <main id="mainContent" class="content-wrap" role="main">
+        <div id="dashboardView" class="view-section active">
+          <section class="kpi-row" aria-label="Key Supply Metrics">
+            <article class="kpi-card clickable" data-filter="critical" role="button" tabindex="0">
+              <div class="kpi-head"><span>CRITICAL STOCKOUTS</span><span class="kpi-tag crit">&le; 3 Days</span></div>
+              <div id="criticalCount" class="kpi-num crit-text mono">0</div>
+              <div class="kpi-foot">Click to filter critical rows</div>
+            </article>
+            <article class="kpi-card clickable" data-filter="warning" role="button" tabindex="0">
+              <div class="kpi-head"><span>REORDER WARNINGS</span><span class="kpi-tag warn">ROP Breached</span></div>
+              <div id="warningCount" class="kpi-num warn-text mono">0</div>
+              <div class="kpi-foot">Click to filter warning rows</div>
+            </article>
+            <article class="kpi-card clickable" data-filter="optimal" role="button" tabindex="0">
+              <div class="kpi-head"><span>OPTIMAL RUNWAY</span><span class="kpi-tag ok">Protected</span></div>
+              <div id="optimalCount" class="kpi-num ok-text mono">0</div>
+              <div class="kpi-foot">Click to filter optimal rows</div>
+            </article>
+            <article class="kpi-card clickable" data-filter="all" role="button" tabindex="0">
+              <div class="kpi-head"><span>CLINIC RESILIENCE</span><span class="kpi-tag info">Show All</span></div>
+              <div id="resilienceScore" class="kpi-num info-text mono">100%</div>
+              <div class="resilience-track"><div id="resilienceBar" class="resilience-fill"></div></div>
+            </article>
+          </section>
+
+          <div class="visual-row">
+            <section class="panel">
+              <div class="panel-header">
+                <div>
+                  <h2>14-Day Stock Depletion Trajectory &amp; Danger Zone</h2>
+                  <p class="panel-sub">Move cursor across graph for live crosshair inspection &bull; Click legend pill to isolate curve</p>
+                </div>
+                <div id="chartLegendBar" class="chart-legend-interactive"></div>
+              </div>
+              <div class="canvas-box">
+                <canvas id="forecastCanvas" width="720" height="245"></canvas>
+                <div id="chartTooltip" class="chart-tooltip"></div>
+              </div>
+            </section>
+
+            <section class="panel corridor-panel">
+              <div class="panel-header">
+                <div>
+                  <h2>Interactive Supply Corridor Map</h2>
+                  <p id="contextNote" class="panel-sub">Click any facility node (HQ, CHC, PHC) to switch view</p>
+                </div>
+              </div>
+              <svg class="corridor-svg" viewBox="0 0 360 195" role="group" aria-label="District Supply Corridor Map">
+                <defs>
+                  <linearGradient id="routeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#14b8a6"/>
+                    <stop offset="100%" stop-color="#38bdf8"/>
+                  </linearGradient>
+                </defs>
+                <path id="routeHqChc" d="M 55 45 Q 175 25 185 95" stroke="url(#routeGrad)" stroke-width="3" fill="none" stroke-dasharray="6 4"/>
+                <path id="routeChcPhc" d="M 185 95 Q 250 135 305 150" stroke="#f59e0b" stroke-width="3" fill="none"/>
+                <path d="M 55 45 Q 95 145 185 95" stroke="#64748b" stroke-width="2" fill="none" stroke-dasharray="4 4"/>
+                <circle id="dispatchPulse" r="6" fill="#2dd4bf" stroke="#0f172a" stroke-width="2" opacity="0">
+                  <animateMotion id="dispatchAnim" dur="1.4s" repeatCount="2" path="M 185 95 Q 250 135 305 150" begin="indefinite" />
+                </circle>
+                <g class="map-node" data-switch-clinic="District-Depot" transform="translate(55,45)" style="cursor:pointer;">
+                  <circle r="17" fill="#0f172a" stroke="#14b8a6" stroke-width="3"/>
+                  <text y="4" text-anchor="middle" fill="#fff" font-size="10" font-weight="bold">HQ</text>
+                  <text y="31" text-anchor="middle" fill="currentColor" font-size="10" font-weight="700">District Depot</text>
+                </g>
+                <g class="map-node" data-switch-clinic="CHC-Block-HQ" transform="translate(185,95)" style="cursor:pointer;">
+                  <circle r="19" fill="#0d9488" stroke="#ccfbf1" stroke-width="3"/>
+                  <text y="4" text-anchor="middle" fill="#fff" font-size="10" font-weight="bold">CHC</text>
+                  <text y="33" text-anchor="middle" fill="currentColor" font-size="10" font-weight="700">Block Hub (3h)</text>
+                </g>
+                <g class="map-node" data-switch-clinic="PHC-Rampur" transform="translate(305,150)" style="cursor:pointer;">
+                  <circle id="targetNodeCircle" r="19" fill="#dc2626" stroke="#fee2e2" stroke-width="3"/>
+                  <text y="4" text-anchor="middle" fill="#fff" font-size="10" font-weight="bold">PHC</text>
+                  <text y="31" text-anchor="middle" fill="currentColor" font-size="10" font-weight="700">PHC Rampur</text>
+                </g>
+              </svg>
+              <div id="corridorStatus" class="corridor-status">Click any node above to inspect facility stock.</div>
+            </section>
+          </div>
+
+          <div class="dashboard-grid">
+            <div class="left-col">
+              <section class="panel">
+                <div class="panel-header">
+                  <div>
+                    <h2>Essential Drug Inventory <span id="filterLabel" class="filter-chip">All Items</span></h2>
+                    <p class="panel-sub">Click any medicine row for AI substitute &amp; clinical analysis</p>
+                  </div>
+                  <div class="toolbar-actions">
+                    <input type="search" id="searchInput" class="search-box" placeholder="Search medicine (Press /)..." />
+                    <button id="clearFilterBtn" class="btn btn-ghost" type="button" style="display:none;">Show All</button>
+                    <button id="resetDataBtn" class="btn btn-ghost" type="button">Reset Baseline</button>
+                  </div>
+                </div>
+
+                <form id="addMedForm" class="inline-form">
+                  <input type="text" id="medName" placeholder="Drug name (e.g., Zinc Sulfate 20mg)" required />
+                  <input type="number" id="medStock" placeholder="Stock units" min="0" max="100000" required />
+                  <input type="number" id="medDaily" placeholder="Daily burn" min="1" max="10000" required />
+                  <select id="medCriticality">
+                    <option value="1.5">Tier 1: Life-Saving</option>
+                    <option value="1.2">Tier 2: Acute Essential</option>
+                    <option value="1.0">Tier 3: Routine Care</option>
+                  </select>
+                  <button type="submit" class="btn btn-primary">+ Log Stock</button>
+                </form>
+
+                <div class="table-container">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Medicine &amp; Cold-Chain</th>
+                        <th>Stock / ROP</th>
+                        <th>Adj. Burn</th>
+                        <th>Runway</th>
+                        <th>Status</th>
+                        <th>Decision Action</th>
+                      </tr>
+                    </thead>
+                    <tbody id="inventoryBody"></tbody>
+                  </table>
+                </div>
+              </section>
+            </div>
+
+            <aside class="panel copilot-panel">
+              <div class="copilot-header">
+                <div class="ai-badge">AI CO-PILOT</div>
+                <h2>Supply Triage Assistant</h2>
+                <p class="panel-sub">Ask clinical substitute protocols, outbreak stress-tests, or INR indent budgets.</p>
+              </div>
+              <div id="chatLog" class="chat-stream" role="log" aria-live="polite"></div>
+              <div class="prompt-pills">
+                <button type="button" class="pill-btn" data-prompt="Which medicines need emergency action today?">Emergency Triage</button>
+                <button type="button" class="pill-btn" data-prompt="Simulate outbreak surge impact">Outbreak Stress-Test</button>
+                <button type="button" class="pill-btn" data-prompt="Generate district restock order">Procurement Indent</button>
+                <button type="button" class="pill-btn" data-prompt="Check cold-chain and transit risks">Cold-Chain Audit</button>
+              </div>
+              <form id="chatForm" class="copilot-input">
+                <input type="text" id="chatInput" placeholder="Ask (e.g., 'What if Oxytocin runs out?')" required />
+                <button type="submit" class="btn btn-primary">Send</button>
+              </form>
+            </aside>
+          </div>
+        </div>
+
+        <div id="networkView" class="view-section">
+          <section class="panel">
+            <div class="panel-header"><div><h2>District Multi-Facility Stock Matrix &amp; Lateral Hubs</h2><p class="panel-sub">Click any facility card below to open its live Command Dashboard</p></div></div>
+            <div id="hubCardsGrid" class="hub-cards-grid"></div>
+          </section>
+        </div>
+
+        <div id="auditView" class="view-section">
+          <section class="panel">
+            <div class="panel-header">
+              <div><h2>Supply Chain Decision &amp; Transfer Audit Trail</h2><p class="panel-sub">Timestamped record of lateral pulls, scenario shifts, and procurement indents</p></div>
+              <button id="printReportBtn" class="btn btn-secondary" type="button" onclick="window.print()">Print Official Report</button>
+            </div>
+            <ul id="auditList" class="audit-list"></ul>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="engine.js?v=40"></script>
+  <script src="app.js?v=40"></script>
+  <script src="firebase-auth.js?v=40"></script>
+</body>
+</html>
