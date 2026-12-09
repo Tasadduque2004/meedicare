@@ -1,0 +1,109 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MedGuard AI — Last-Mile Medicine Stockout Prevention</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar" role="banner">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">+</span>
+      <div>
+        <h1>MedGuard AI</h1>
+        <p>Last-Mile Essential Medicine Stockout Prevention System</p>
+      </div>
+    </div>
+    <div class="context-controls">
+      <label for="regionSelect">Clinic Context:</label>
+      <select id="regionSelect" aria-label="Select clinic region context">
+        <option value="rural_monsoon">Rural PHC — Monsoon Surge (High Transit Delay)</option>
+        <option value="urban_peri">Peri-Urban Clinic — Normal Supply Chain</option>
+        <option value="remote_hill">Remote Hill Sub-Center — Cold Chain Sensitive</option>
+      </select>
+    </div>
+  </header>
+
+  <main class="container" role="main">
+    <!-- KPI Summary Cards -->
+    <section class="kpi-grid" aria-label="Inventory Risk Overview">
+      <article class="card kpi-card critical">
+        <h2>Critical Stockout Risk (&lt;3 Days)</h2>
+        <p id="criticalCount" class="kpi-value">0</p>
+        <span class="kpi-sub">Immediate dispatch required</span>
+      </article>
+      <article class="card kpi-card warning">
+        <h2>Reorder Warning (3–7 Days)</h2>
+        <p id="warningCount" class="kpi-value">0</p>
+        <span class="kpi-sub">Buffer threshold breached</span>
+      </article>
+      <article class="card kpi-card optimal">
+        <h2>Optimal Stock (&gt;7 Days)</h2>
+        <p id="optimalCount" class="kpi-value">0</p>
+        <span class="kpi-sub">Supply stable</span>
+      </article>
+    </section>
+
+    <div class="workspace">
+      <!-- Inventory & Predictive Table -->
+      <section class="card inventory-section" aria-labelledby="invHeading">
+        <div class="section-header">
+          <h2 id="invHeading">Essential Medicine Inventory &amp; Burn-Rate Forecast</h2>
+          <button id="simulateDayBtn" class="btn secondary" type="button">Simulate +1 Day Usage</button>
+        </div>
+
+        <form id="addMedForm" class="add-form" aria-label="Log or Update Medicine Stock">
+          <input type="text" id="medName" placeholder="Medicine (e.g., ORS Sachets)" required aria-label="Medicine Name" />
+          <input type="number" id="medStock" placeholder="Current Units" min="0" required aria-label="Current Stock Units" />
+          <input type="number" id="medDaily" placeholder="Daily Usage" min="1" required aria-label="Average Daily Consumption" />
+          <select id="medCriticality" aria-label="Clinical Criticality">
+            <option value="1.5">Life-Saving (Tier 1)</option>
+            <option value="1.2">Essential Acute (Tier 2)</option>
+            <option value="1.0">Routine Care (Tier 3)</option>
+          </select>
+          <button type="submit" class="btn primary">Add / Update</button>
+        </form>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Medicine</th>
+                <th scope="col">Stock</th>
+                <th scope="col">Adj. Daily Burn</th>
+                <th scope="col">Days Left</th>
+                <th scope="col">Risk Status</th>
+                <th scope="col">Recommended Action</th>
+              </tr>
+            </thead>
+            <tbody id="inventoryBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Context-Aware AI Decision Assistant -->
+      <aside class="card assistant-section" aria-labelledby="aiHeading">
+        <h2 id="aiHeading">Smart Supply Triage Assistant</h2>
+        <p class="helper-text">Ask about stockouts, emergency transfers, alternatives, or generate a district procurement order.</p>
+
+        <div id="chatLog" class="chat-log" role="log" aria-live="polite"></div>
+
+        <div class="quick-prompts">
+          <button type="button" class="chip" data-prompt="Which medicines need emergency action today?">Emergency Triage</button>
+          <button type="button" class="chip" data-prompt="Generate district restock order">Generate Restock Order</button>
+          <button type="button" class="chip" data-prompt="Check cold-chain and transit risks">Transit &amp; Cold-Chain Check</button>
+        </div>
+
+        <form id="chatForm" class="chat-form">
+          <input type="text" id="chatInput" placeholder="Ask assistant (e.g., 'What if Amoxicillin runs out?')" required aria-label="Ask AI Assistant" />
+          <button type="submit" class="btn primary">Ask</button>
+        </form>
+      </aside>
+    </div>
+  </main>
+
+  <script src="engine.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
