@@ -5,10 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="MedGuard AI — Predictive Last-Mile Essential Medicine Stockout Prevention & District Supply Command Center" />
   <title>MedGuard AI — Predictive Last-Mile Healthcare Supply OS</title>
-  <link rel="stylesheet" href="styles.css?v=12" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=15" />
 </head>
 <body>
-  <!-- Animated Aurora Background Orbs -->
+  <!-- Animated Aurora Mesh & Architectural Dot Grid -->
   <div class="bg-canvas" aria-hidden="true">
     <div class="orb orb-1"></div>
     <div class="orb orb-2"></div>
@@ -17,7 +20,7 @@
   </div>
 
   <!-- =========================================================
-       SCREEN 1: ATTRACTIVE LANDING / ONBOARDING PORTAL
+       SCREEN 1: EXECUTIVE LANDING / GET STARTED PORTAL
        ========================================================= -->
   <div id="landingScreen" class="landing-screen">
     <header class="landing-nav">
@@ -27,147 +30,161 @@
             <path d="M12 5v14M5 12h14"/>
           </svg>
         </div>
-        <span class="brand-title">MedGuard<span class="accent">AI</span></span>
+        <div>
+          <span class="brand-title">MedGuard<span class="accent">AI</span></span>
+          <span class="brand-tagline">DISTRICT SUPPLY OS</span>
+        </div>
       </div>
 
       <nav class="landing-links" aria-label="Landing Navigation">
-        <a href="#howItWorks">How It Works</a>
-        <a href="#faqSection">FAQ</a>
-        <a href="#privacySection">Privacy &amp; Ethics</a>
+        <a href="#howItWorks" class="nav-link">How It Works</a>
+        <a href="#faqSection" class="nav-link">Clinical FAQ</a>
+        <a href="#privacySection" class="nav-link">Privacy &amp; Ethics</a>
+        <button type="button" id="landingThemeBtn" class="btn btn-glass-sm" title="Switch Light/Dark Theme">Theme</button>
         <button type="button" class="btn btn-primary launch-app-btn">Get Started &rarr;</button>
       </nav>
     </header>
 
-    <!-- Hero Banner -->
+    <!-- Hero Section -->
     <section class="hero-box">
       <div class="hero-badge">
         <span class="pulse-dot"></span> LAST-MILE HEALTHCARE SUPPLY INTELLIGENCE
       </div>
       <h1 class="hero-title">
-        Prevent Essential Medicine Stockouts <span class="gradient-text">Before They Happen.</span>
+        Eliminate Essential Drug Stockouts <span class="gradient-text">Before Patients Arrive.</span>
       </h1>
       <p class="hero-sub">
-        Powered by <strong>Holt-Winters Exponential Smoothing</strong>, <strong>Z-Score Dynamic Safety Buffers</strong>, and an autonomous <strong>District CHC Lateral Transfer Engine</strong> built for rural Primary Health Centers.
+        Enterprise forecasting powered by <strong>Holt-Winters Exponential Smoothing</strong>, <strong>Z-Score Dynamic Safety Buffers</strong>, and an autonomous <strong>District CHC Lateral Reallocation Engine</strong> engineered for rural Primary Health Centers.
       </p>
 
       <div class="hero-actions">
         <button type="button" class="btn btn-hero launch-app-btn">
-          Get Started — Launch Command Center &rarr;
+          Get Started — Open Command Center &rarr;
         </button>
-        <a href="#howItWorks" class="btn btn-glass">Explore Architecture</a>
+        <a href="#howItWorks" class="btn btn-glass">View System Architecture</a>
       </div>
 
-      <!-- Live Animated Preview Metrics -->
+      <!-- Executive Proof Strip -->
       <div class="hero-stats">
         <div class="stat-pill">
-          <strong>99.2%</strong>
-          <span>Target Stock Availability</span>
+          <span class="stat-kicker">SERVICE LEVEL</span>
+          <strong class="mono">99.2%</strong>
+          <span>Target Essential Drug Uptime</span>
         </div>
         <div class="stat-pill">
-          <strong>&lt; 3 Hours</strong>
-          <span>CHC Lateral Dispatch ETA</span>
+          <span class="stat-kicker">LATERAL DISPATCH</span>
+          <strong class="mono">&lt; 3 Hrs</strong>
+          <span>Block CHC Peer-to-Peer Transfer</span>
         </div>
         <div class="stat-pill">
-          <strong>100% Offline-Ready</strong>
-          <span>Zero-Latency Edge AI</span>
+          <span class="stat-kicker">EDGE RESILIENCE</span>
+          <strong class="mono">0 ms</strong>
+          <span>Offline-First Local Inference</span>
         </div>
         <div class="stat-pill">
-          <strong>Z-Score ROP</strong>
-          <span>Dynamic Monsoon Buffers</span>
+          <span class="stat-kicker">SURGE PROTECTION</span>
+          <strong class="mono">+35%</strong>
+          <span>Monsoon &amp; Outbreak Buffer</span>
         </div>
       </div>
     </section>
 
-    <!-- How It Works Section -->
+    <!-- How It Works -->
     <section id="howItWorks" class="landing-section">
       <div class="section-head-center">
-        <span class="section-kicker">SYSTEM ARCHITECTURE</span>
+        <span class="section-kicker">THREE-LAYER PREDICTION PIPELINE</span>
         <h2>How MedGuard AI Works</h2>
-        <p>Three intelligent layers protecting rural clinics from seasonal surges and transit delays.</p>
+        <p>From raw clinic dispensing logs to automated district supply transfers in three deterministic steps.</p>
       </div>
 
       <div class="steps-grid">
         <article class="glass-card step-card">
-          <div class="step-num">01</div>
+          <div class="step-num mono">01</div>
           <h3>Context-Aware Burn Forecasting</h3>
-          <p>Applies Holt's Linear Exponential Smoothing on historical dispensing logs, dynamically adjusting burn rates for Monsoon Surges (+35%) and Remote Hill Terrain.</p>
+          <p>Applies Holt's Linear Exponential Smoothing on historical dispensing logs, dynamically adjusting daily consumption for Monsoon Surges (+35%) and Remote Hill Terrain.</p>
+          <a href="#faqSection" class="inline-link launch-app-btn">Test in Live Simulator &rarr;</a>
         </article>
 
         <article class="glass-card step-card">
-          <div class="step-num">02</div>
+          <div class="step-num mono">02</div>
           <h3>Z-Score Safety Stock &amp; ROP</h3>
-          <p>Calculates statistical safety buffers using service-level Z-scores (95%–99%), demand volatility, and supplier lead times (2–6 days) to trigger early warnings.</p>
+          <p>Computes statistical safety floors using service-level Z-scores (95%–99%), demand volatility, and supplier transit lead times (2–6 days) before stockouts occur.</p>
+          <a href="#faqSection" class="inline-link">Read Statistical Formula &darr;</a>
         </article>
 
         <article class="glass-card step-card">
-          <div class="step-num">03</div>
-          <h3>Autonomous Lateral Reallocation</h3>
-          <p>Instead of waiting days for central warehouses, our AI Co-Pilot identifies surplus stock at nearby Block CHCs and dispatches rapid peer-to-peer transfers.</p>
+          <div class="step-num mono">03</div>
+          <h3>Autonomous CHC Lateral Pull</h3>
+          <p>Bypasses multi-day central warehouse delays by identifying surplus stock at neighboring Block CHCs and dispatching rapid peer-to-peer transfers.</p>
+          <a href="#privacySection" class="inline-link launch-app-btn">Try 1-Click Auto-Resolve &rarr;</a>
         </article>
       </div>
     </section>
 
-    <!-- Interactive FAQ Accordion -->
+    <!-- Interactive FAQ -->
     <section id="faqSection" class="landing-section">
       <div class="section-head-center">
-        <span class="section-kicker">EVALUATOR &amp; CLINICAL FAQ</span>
+        <span class="section-kicker">CLINICAL &amp; TECHNICAL FAQ</span>
         <h2>Frequently Asked Questions</h2>
       </div>
 
       <div class="faq-list">
         <details class="glass-card faq-item" open>
-          <summary>How does MedGuard AI work when rural clinics lose internet connectivity?</summary>
-          <p>MedGuard AI uses a hybrid edge-first architecture. All forecasting algorithms (Holt-Winters + Z-score ROP) and state persistence run locally in the browser with zero external API latency, syncing seamlessly whenever Python/SQLite district servers are reachable.</p>
+          <summary>How does MedGuard AI operate in low-connectivity rural clinics?</summary>
+          <p>MedGuard AI uses an offline-first edge architecture. All forecasting models (Holt-Winters + Z-score ROP) execute locally in the browser with zero cloud latency and sync automatically when district SQLite servers are reachable.</p>
         </details>
 
         <details class="glass-card faq-item">
-          <summary>How is the Reorder Point (ROP) calculated differently from standard hospital software?</summary>
-          <p>Traditional software uses static minimum thresholds. MedGuard AI computes <code>ROP = (Adjusted_Daily_Burn &times; Transit_Lead_Time) + (Z &times; &sigma;_demand &times; &radic;Lead_Time &times; Criticality)</code>, automatically expanding buffers for Tier-1 life-saving biologics like Oxytocin and Insulin.</p>
+          <summary>What mathematical formula drives the Dynamic Reorder Point (ROP)?</summary>
+          <p>Unlike static thresholds, MedGuard AI calculates <code>ROP = (Adjusted_Daily_Burn &times; Lead_Time) + (Z &times; &sigma;_demand &times; &radic;Lead_Time &times; Criticality)</code>, expanding safety buffers for Tier-1 life-saving biologics like Oxytocin and Insulin.</p>
         </details>
 
         <details class="glass-card faq-item">
-          <summary>Can district medical officers export procurement orders directly?</summary>
-          <p>Yes. Inside the Command Center, clicking <strong>Export Indent (.CSV)</strong> generates an itemized district procurement order with recommended quantities and estimated INR budget allocations.</p>
+          <summary>Can medical officers export official procurement orders?</summary>
+          <p>Yes. Inside the Command Center, clicking <strong>Export Indent (.CSV)</strong> downloads an itemized district restock sheet with recommended order quantities and estimated INR budget allocations.</p>
         </details>
 
         <details class="glass-card faq-item">
-          <summary>What happens during a sudden disease outbreak (e.g., Acute Diarrhea / Dengue)?</summary>
-          <p>Health workers can run the <strong>Outbreak Stress-Test (+50% Surge)</strong> in the AI Co-Pilot or click <strong>Auto-Resolve Stockouts</strong> to immediately balance deficits from surplus CHC hubs.</p>
+          <summary>How does the AI Co-Pilot handle sudden disease outbreaks?</summary>
+          <p>Health workers can run an <strong>Outbreak Stress-Test (+50% Surge)</strong> or click <strong>Auto-Resolve Stockouts</strong> to immediately balance deficits from surplus CHC hubs.</p>
         </details>
       </div>
     </section>
 
-    <!-- Privacy Policy & Clinical Data Governance -->
+    <!-- Privacy Policy & Governance -->
     <section id="privacySection" class="landing-section">
       <div class="glass-card privacy-box">
         <div class="privacy-grid">
           <div>
-            <span class="section-kicker">DATA GOVERNANCE &amp; SECURITY</span>
-            <h2>Privacy Policy &amp; Responsible AI</h2>
-            <p class="privacy-lead">Built with strict healthcare privacy-by-design and zero patient-identifiable data collection.</p>
+            <span class="section-kicker">SECURITY &amp; RESPONSIBLE AI</span>
+            <h2>Privacy Policy &amp; Data Governance</h2>
+            <p class="privacy-lead">Engineered with zero patient-identifiable data collection and strict clinical human-in-the-loop safeguards.</p>
           </div>
           <ul class="privacy-points">
-            <li><strong>Zero Patient PII:</strong> MedGuard AI tracks only aggregated medicine consumption rates and batch stock counts—never patient names, Aadhaar IDs, or medical records.</li>
-            <li><strong>Local-First Storage &amp; Parameterized SQL:</strong> Clinic inventory stays sandboxed on-device via encrypted browser storage and SQLite parameterized queries.</li>
-            <li><strong>XSS &amp; Injection Hardened:</strong> All user inputs and clinical notes pass through strict HTML entity sanitization before rendering.</li>
-            <li><strong>Human-in-the-Loop Clinical Guidance:</strong> Therapeutic substitute suggestions (e.g., Misoprostol for Oxytocin) explicitly require Medical Officer sign-off.</li>
+            <li><strong>Zero Patient PII:</strong> Tracks only aggregated medicine consumption rates and batch counts—never patient names, Aadhaar IDs, or personal records.</li>
+            <li><strong>Sandboxed Storage &amp; Parameterized SQL:</strong> Clinic inventory stays encrypted on-device with SQLite parameterized backend queries.</li>
+            <li><strong>XSS &amp; Input Sanitization:</strong> Every user input and clinical protocol passes through strict HTML entity encoding before rendering.</li>
+            <li><strong>Human-in-the-Loop Clinical Guidance:</strong> Therapeutic substitutes (e.g., Misoprostol for Oxytocin) explicitly require Medical Officer sign-off.</li>
           </ul>
         </div>
 
         <div class="landing-bottom-cta">
-          <span>Ready to inspect live district supply telemetry?</span>
-          <button type="button" class="btn btn-hero launch-app-btn">Get Started Now &rarr;</button>
+          <div>
+            <strong>Ready to explore live district telemetry?</strong>
+            <span class="cta-sub">Inspect PHC Rampur, Block CHC HQ, and District Cold-Chain Depot in real time.</span>
+          </div>
+          <button type="button" class="btn btn-hero launch-app-btn">Get Started — Launch Dashboard &rarr;</button>
         </div>
       </div>
     </section>
 
     <footer class="landing-footer">
-      <p>MedGuard AI • Built for The Last-Mile Healthcare Crisis Challenge • Open-Source &amp; WCAG 2.1 Accessible</p>
+      <p>MedGuard AI • Last-Mile Healthcare Supply OS • WCAG 2.1 AA Accessible • <a href="#howItWorks" class="footer-link">Architecture</a> • <a href="#privacySection" class="footer-link">Privacy</a></p>
     </footer>
   </div>
 
   <!-- =========================================================
-       SCREEN 2: FULL COMMAND CENTER APPLICATION (ORIGINAL PAGE)
+       SCREEN 2: PROFESSIONAL COMMAND CENTER DASHBOARD
        ========================================================= -->
   <div id="appScreen" class="app-shell hidden-screen">
     <aside class="sidebar" role="navigation" aria-label="Primary Navigation">
@@ -214,8 +231,8 @@
       </div>
 
       <div class="sidebar-footer">
-        <button type="button" id="backToLandingBtn" class="btn btn-ghost" style="width:100%;margin-bottom:0.65rem;">
-          &larr; Overview, FAQ &amp; Privacy
+        <button type="button" id="backToLandingBtn" class="btn btn-sidebar-back">
+          &larr; Back to Overview &amp; FAQ
         </button>
         <div class="engine-status">
           <span class="pulse-dot" aria-hidden="true"></span>
@@ -250,25 +267,25 @@
           <section class="kpi-row" aria-label="Key Supply Metrics">
             <article class="kpi-card clickable" data-filter="critical" role="button" tabindex="0">
               <div class="kpi-head"><span>CRITICAL STOCKOUTS</span><span class="kpi-tag crit">&le; 3 Days</span></div>
-              <div id="criticalCount" class="kpi-num crit-text">0</div>
+              <div id="criticalCount" class="kpi-num crit-text mono">0</div>
               <div class="kpi-foot">Click to filter critical rows</div>
             </article>
 
             <article class="kpi-card clickable" data-filter="warning" role="button" tabindex="0">
               <div class="kpi-head"><span>REORDER WARNINGS</span><span class="kpi-tag warn">ROP Breached</span></div>
-              <div id="warningCount" class="kpi-num warn-text">0</div>
+              <div id="warningCount" class="kpi-num warn-text mono">0</div>
               <div class="kpi-foot">Click to filter warning rows</div>
             </article>
 
             <article class="kpi-card clickable" data-filter="optimal" role="button" tabindex="0">
               <div class="kpi-head"><span>OPTIMAL RUNWAY</span><span class="kpi-tag ok">Protected</span></div>
-              <div id="optimalCount" class="kpi-num ok-text">0</div>
+              <div id="optimalCount" class="kpi-num ok-text mono">0</div>
               <div class="kpi-foot">Click to filter optimal rows</div>
             </article>
 
             <article class="kpi-card clickable" data-filter="all" role="button" tabindex="0">
               <div class="kpi-head"><span>CLINIC RESILIENCE</span><span class="kpi-tag info">Show All</span></div>
-              <div id="resilienceScore" class="kpi-num info-text">100%</div>
+              <div id="resilienceScore" class="kpi-num info-text mono">100%</div>
               <div class="resilience-track"><div id="resilienceBar" class="resilience-fill"></div></div>
             </article>
           </section>
@@ -431,7 +448,7 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script src="engine.js?v=12"></script>
-  <script src="app.js?v=12"></script>
+  <script src="engine.js?v=15"></script>
+  <script src="app.js?v=15"></script>
 </body>
 </html>

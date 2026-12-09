@@ -545,3 +545,10 @@ document.addEventListener("click", (e) => {
     openLandingScreen();
   }
 });
+const landingThemeBtn = document.getElementById("landingThemeBtn");
+if (landingThemeBtn) {
+  landingThemeBtn.addEventListener("click", () => {
+    document.body.classList.toggle("dark-mode");
+    drawChart(lastEvaluated);
+  });
+}
