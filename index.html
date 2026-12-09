@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=32" />
+  <link rel="stylesheet" href="styles.css?v=34" />
 </head>
 <body class="dark-mode">
   <!-- Deep Midnight-Teal Ambient Aura & Precision Grid -->
@@ -41,8 +41,9 @@
         <a href="#faqSection" class="nav-link">Clinical FAQ</a>
         <a href="#privacySection" class="nav-link">Privacy &amp; Ethics</a>
         <button type="button" id="landingThemeBtn" class="btn btn-glass-sm">Theme</button>
-        <button type="button" class="btn btn-glass-sm quick-demo-btn">Guest Demo</button>
-        <button type="button" class="btn btn-primary open-auth-btn">Sign In / Get Started &rarr;</button>
+        <button type="button" id="homeGuestBtn" class="btn btn-glass-sm quick-demo-btn">Guest Demo</button>
+        <button type="button" id="homeAuthBtn" class="btn btn-primary open-auth-btn">Sign In / Get Started &rarr;</button>
+        <button type="button" id="homeSignOutBtn" class="btn btn-ghost hidden-screen">Sign Out</button>
       </nav>
     </header>
 
@@ -105,16 +106,7 @@
             <div class="p-row"><span>Oxytocin 10 IU Inj.</span><span class="p-tag warn">4.1d &bull; Reorder</span></div>
           </div>
 
-          <!-- Floating Callout Badges matching the showcase -->
-          <div class="float-badge float-1">
-            <span class="mono">01</span>
-            <div><strong>Context-Aware Forecasting</strong><small>Holt-Winters Exponential Smoothing</small></div>
           </div>
-          <div class="float-badge float-2">
-            <span class="mono">02</span>
-            <div><strong>Z-Score Dynamic Safety Stock</strong><small>Multi-tier lead-time buffer protection</small></div>
-          </div>
-        </div>
       </div>
     </section>
 
@@ -493,10 +485,11 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
-  <script src="engine.js?v=32"></script>
-  <script src="app.js?v=32"></script>
-  <script src="firebase-auth.js?v=32"></script>
+  <script src="engine.js?v=34"></script>
+  <script src="app.js?v=34"></script>
+  <script src="firebase-auth.js?v=34"></script>
 </body>
 </html>
+
 
 

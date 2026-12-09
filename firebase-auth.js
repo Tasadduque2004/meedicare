@@ -1,7 +1,6 @@
 ﻿// =========================================================
 // FIREBASE AUTHENTICATION & FIRESTORE CLOUD SYNC MODULE
 // =========================================================
-// Replace the values below with your Firebase Project Config if not auto-injected:
 const FIREBASE_CONFIG = {
   apiKey: "AIzaSyDQCDNLxginDxXGV2u_lzSDO5RQMZzSunQ",
   authDomain: "medpulse-lastmile.firebaseapp.com",
@@ -17,6 +16,29 @@ let fbDb = null;
 let isSignUpMode = false;
 let currentAuthUser = null;
 
+function syncHomeNavbarAuthState(user) {
+  const homeAuthBtn = document.getElementById("homeAuthBtn");
+  const homeGuestBtn = document.getElementById("homeGuestBtn");
+  const homeSignOutBtn = document.getElementById("homeSignOutBtn");
+
+  if (!homeAuthBtn) return;
+
+  if (user) {
+    const shortName = (user.displayName || user.email.split("@")[0]).slice(0, 16);
+    homeAuthBtn.textContent = `Open Dashboard (${shortName}) →`;
+    homeAuthBtn.classList.remove("open-auth-btn");
+    homeAuthBtn.classList.add("resume-dashboard-btn");
+    if (homeGuestBtn) homeGuestBtn.classList.add("hidden-screen");
+    if (homeSignOutBtn) homeSignOutBtn.classList.remove("hidden-screen");
+  } else {
+    homeAuthBtn.textContent = "Sign In / Get Started →";
+    homeAuthBtn.classList.add("open-auth-btn");
+    homeAuthBtn.classList.remove("resume-dashboard-btn");
+    if (homeGuestBtn) homeGuestBtn.classList.remove("hidden-screen");
+    if (homeSignOutBtn) homeSignOutBtn.classList.add("hidden-screen");
+  }
+}
+
 function initFirebaseServices() {
   try {
     if (typeof firebase !== "undefined" && FIREBASE_CONFIG.apiKey !== "YOUR_FIREBASE_API_KEY") {
@@ -28,6 +50,8 @@ function initFirebaseServices() {
 
       fbAuth.onAuthStateChanged(async (user) => {
         currentAuthUser = user;
+        syncHomeNavbarAuthState(user);
+
         if (user) {
           const displayName = user.displayName || user.email.split("@")[0];
           setSidebarUser(displayName, user.email, "Sign Out");
@@ -35,6 +59,9 @@ function initFirebaseServices() {
           await loadInventoryFromFirestore(user.uid);
           closeAuthModal();
           openCommandCenter();
+        } else {
+          setSidebarUser("Guest Evaluator", "Demo Sandbox Mode", "Sign In");
+          updateSyncBadge("Edge Demo Sandbox", "Ready for telemetry");
         }
       });
     }
@@ -60,6 +87,7 @@ function openAuthModal() {
   clearAuthFeedback();
   const modal = document.getElementById("authModal");
   if (modal) modal.classList.remove("hidden-screen");
+  if (typeof pushAppRoute === "function") pushAppRoute("#login");
 }
 
 function closeAuthModal() {
@@ -86,7 +114,7 @@ function updateSyncBadge(title, sub) {
   if (s) s.textContent = sub;
 }
 
-// Launch Guest Demo Mode (Zero Login Friction for Visitors & Judges)
+// Launch Guest Demo Mode (Zero Login Friction)
 function enterGuestDemoMode() {
   currentAuthUser = null;
   setSidebarUser("Guest Evaluator", "No-Login Demo Mode", "Sign In");
@@ -95,6 +123,24 @@ function enterGuestDemoMode() {
   openCommandCenter();
   logAudit("Started instant Guest Demo session (no login required).");
   showToast("Welcome! Exploring in Instant Guest Demo Mode.");
+}
+
+// Clean Sign Out -> Auto-Return to Home Page (#home)
+async function handleSignOutToHome() {
+  try {
+    if (fbAuth && currentAuthUser) {
+      await fbAuth.signOut();
+    }
+  } catch (e) {
+    console.warn("Sign out notice:", e.message);
+  }
+  currentAuthUser = null;
+  syncHomeNavbarAuthState(null);
+  closeAuthModal();
+  showLandingScreen(true);
+  history.replaceState({ route: "#home" }, "", "#home");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  showToast("Signed out safely. Returned to Home Page.");
 }
 
 // Firestore Cloud Save & Load Helpers
@@ -129,15 +175,20 @@ async function loadInventoryFromFirestore(uid) {
   }
 }
 
-// Wrap saveState so every stock update also syncs to Firestore when logged in
 const _origSaveState = saveState;
 saveState = function () {
   _origSaveState();
   syncInventoryToFirestore();
 };
 
-// Event Listeners for Auth Modal & Buttons
+// Event Listeners
 document.addEventListener("click", async (e) => {
+  if (e.target.closest(".resume-dashboard-btn")) {
+    e.preventDefault();
+    openCommandCenter();
+    return;
+  }
+
   if (e.target.closest(".open-auth-btn")) {
     e.preventDefault();
     openAuthModal();
@@ -152,23 +203,28 @@ document.addEventListener("click", async (e) => {
 
   if (e.target.closest("#closeAuthModalBtn") || e.target.id === "authModal") {
     closeAuthModal();
+    if (window.location.hash === "#login") {
+      history.replaceState({ route: "#home" }, "", "#home");
+    }
     return;
   }
 
+  // Sidebar Sign In / Sign Out Button -> Auto Returns to Home on Sign Out
   if (e.target.closest("#authActionSidebarBtn")) {
-    if (fbAuth && currentAuthUser) {
-      await fbAuth.signOut();
-      currentAuthUser = null;
-      setSidebarUser("Guest Evaluator", "Demo Sandbox Mode", "Sign In");
-      updateSyncBadge("Edge Demo Sandbox", "Signed out");
-      showToast("Signed out from Firebase.");
+    if (currentAuthUser) {
+      await handleSignOutToHome();
     } else {
       openAuthModal();
     }
     return;
   }
 
-  // Toggle Sign-In vs Create Account
+  // Home Navbar Sign Out Button
+  if (e.target.closest("#homeSignOutBtn")) {
+    await handleSignOutToHome();
+    return;
+  }
+
   if (e.target.closest("#toggleAuthModeBtn")) {
     isSignUpMode = !isSignUpMode;
     clearAuthFeedback();
@@ -178,12 +234,10 @@ document.addEventListener("click", async (e) => {
     return;
   }
 
-  // Google Sign-In
   if (e.target.closest("#googleSignInBtn")) {
     clearAuthFeedback();
     if (!fbAuth) {
-      showAuthFeedback("Firebase keys not configured in firebase-auth.js yet. Launching Guest Demo instead...", true);
-      setTimeout(enterGuestDemoMode, 1100);
+      enterGuestDemoMode();
       return;
     }
     try {
@@ -196,16 +250,11 @@ document.addEventListener("click", async (e) => {
     return;
   }
 
-  // Forgot Password
   if (e.target.closest("#forgotPasswordBtn")) {
     clearAuthFeedback();
     const email = document.getElementById("authEmail").value.trim();
     if (!email) {
       showAuthFeedback("Please enter your email address above first, then click Forgot Password.");
-      return;
-    }
-    if (!fbAuth) {
-      showAuthFeedback(`Password reset flow simulated for ${email} (configure Firebase API key in firebase-auth.js for live email dispatch).`, true);
       return;
     }
     try {
@@ -217,7 +266,6 @@ document.addEventListener("click", async (e) => {
   }
 });
 
-// Email + Password Form Submit
 const emailAuthForm = document.getElementById("emailAuthForm");
 if (emailAuthForm) {
   emailAuthForm.addEventListener("submit", async (e) => {
@@ -225,15 +273,6 @@ if (emailAuthForm) {
     clearAuthFeedback();
     const email = document.getElementById("authEmail").value.trim();
     const password = document.getElementById("authPassword").value;
-
-    if (!fbAuth) {
-      // Graceful fallback when Firebase config keys are placeholder
-      setSidebarUser(email.split("@")[0], email, "Sign Out");
-      closeAuthModal();
-      openCommandCenter();
-      showToast(`Signed in as ${email} (Local Sandbox)`);
-      return;
-    }
 
     try {
       if (isSignUpMode) {
@@ -250,4 +289,3 @@ if (emailAuthForm) {
 }
 
 initFirebaseServices();
-
