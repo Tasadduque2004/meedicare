@@ -1,22 +1,22 @@
-﻿const STORAGE_KEY = "medguard_enterprise_v6";
+﻿const STORAGE_KEY = "medguard_enterprise_v7";
 
 const DEFAULT_FACILITIES = {
   "PHC-Rampur": [
-    { id: 1, name: "ORS Sachets (WHO Formula)", stock: 140, dailyUsage: 45, criticality: 1.5, coldChain: false, substitute: "Zinc + Homemade Sugar-Salt Solution" },
-    { id: 2, name: "Amoxicillin 250mg Suspension", stock: 38, dailyUsage: 12, criticality: 1.5, coldChain: false, substitute: "Azithromycin Pediatric Suspension" },
-    { id: 3, name: "Oxytocin 10 IU Injection", stock: 22, dailyUsage: 4, criticality: 1.5, coldChain: true, substitute: "Misoprostol 600mcg Oral (PPH Protocol)" },
-    { id: 4, name: "Paracetamol 500mg Tablets", stock: 950, dailyUsage: 80, criticality: 1.0, coldChain: false, substitute: "Ibuprofen 400mg (non-dengue cases)" },
-    { id: 5, name: "Insulin Human Regular", stock: 18, dailyUsage: 3, criticality: 1.5, coldChain: true, substitute: "Refer to District Cold-Chain Unit" }
+    { id: 1, name: "ORS Sachets (WHO Formula)", stock: 140, dailyUsage: 45, criticality: 1.5, unitCost: 6, coldChain: false, substitute: "Zinc 20mg + Homemade Sugar-Salt Solution" },
+    { id: 2, name: "Amoxicillin 250mg Suspension", stock: 38, dailyUsage: 12, criticality: 1.5, unitCost: 34, coldChain: false, substitute: "Azithromycin Pediatric Suspension" },
+    { id: 3, name: "Oxytocin 10 IU Injection", stock: 22, dailyUsage: 4, criticality: 1.5, unitCost: 28, coldChain: true, substitute: "Misoprostol 600mcg Oral (PPH Protocol)" },
+    { id: 4, name: "Paracetamol 500mg Tablets", stock: 950, dailyUsage: 80, criticality: 1.0, unitCost: 2, coldChain: false, substitute: "Ibuprofen 400mg (non-dengue cases)" },
+    { id: 5, name: "Insulin Human Regular", stock: 18, dailyUsage: 3, criticality: 1.5, unitCost: 145, coldChain: true, substitute: "Refer to District Cold-Chain Unit" }
   ],
   "CHC-Block-HQ": [
-    { id: 11, name: "ORS Sachets (WHO Formula)", stock: 1250, dailyUsage: 50, criticality: 1.5, coldChain: false, substitute: "Zinc + ORS" },
-    { id: 12, name: "Amoxicillin 250mg Suspension", stock: 420, dailyUsage: 18, criticality: 1.5, coldChain: false, substitute: "Azithromycin" },
-    { id: 13, name: "Paracetamol 500mg Tablets", stock: 3200, dailyUsage: 140, criticality: 1.0, coldChain: false, substitute: "Ibuprofen" }
+    { id: 11, name: "ORS Sachets (WHO Formula)", stock: 1250, dailyUsage: 50, criticality: 1.5, unitCost: 6, coldChain: false, substitute: "Zinc + ORS" },
+    { id: 12, name: "Amoxicillin 250mg Suspension", stock: 420, dailyUsage: 18, criticality: 1.5, unitCost: 34, coldChain: false, substitute: "Azithromycin" },
+    { id: 13, name: "Paracetamol 500mg Tablets", stock: 3200, dailyUsage: 140, criticality: 1.0, unitCost: 2, coldChain: false, substitute: "Ibuprofen" }
   ],
   "District-Depot": [
-    { id: 21, name: "Oxytocin 10 IU Injection", stock: 340, dailyUsage: 10, criticality: 1.5, coldChain: true, substitute: "Cold-Chain Reserve" },
-    { id: 22, name: "Insulin Human Regular", stock: 280, dailyUsage: 8, criticality: 1.5, coldChain: true, substitute: "Cold-Chain Reserve" },
-    { id: 23, name: "ORS Sachets (WHO Formula)", stock: 5000, dailyUsage: 120, criticality: 1.5, coldChain: false, substitute: "Bulk Warehouse Stock" }
+    { id: 21, name: "Oxytocin 10 IU Injection", stock: 340, dailyUsage: 10, criticality: 1.5, unitCost: 28, coldChain: true, substitute: "Cold-Chain Reserve" },
+    { id: 22, name: "Insulin Human Regular", stock: 280, dailyUsage: 8, criticality: 1.5, unitCost: 145, coldChain: true, substitute: "Cold-Chain Reserve" },
+    { id: 23, name: "ORS Sachets (WHO Formula)", stock: 5000, dailyUsage: 120, criticality: 1.5, unitCost: 6, coldChain: false, substitute: "Bulk Warehouse Stock" }
   ]
 };
 
@@ -25,12 +25,6 @@ let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || {
   audit: ["System initialized with Holt-Winters + Z-score predictive safety buffers."]
 };
 
-const clinicSelect = document.getElementById("clinicSelect");
-const regionSelect = document.getElementById("regionSelect");
-const inventoryBody = document.getElementById("inventoryBody");
-const chatLog = document.getElementById("chatLog");
-const canvas = document.getElementById("forecastCanvas");
-const chartTooltip = document.getElementById("chartTooltip");
 let lastEvaluated = [];
 
 function saveState() {
@@ -39,6 +33,7 @@ function saveState() {
 
 function showToast(msg) {
   const t = document.getElementById("toast");
+  if (!t) return;
   t.textContent = msg;
   t.classList.add("show");
   setTimeout(() => t.classList.remove("show"), 3200);
@@ -52,33 +47,76 @@ function logAudit(entry) {
   renderAudit();
 }
 
-function appendMessage(text, sender) {
+function appendMessage(text, sender, includeResolveBtn = false) {
+  const chatLog = document.getElementById("chatLog");
+  if (!chatLog) return;
   const div = document.createElement("div");
   div.className = `msg ${sender}`;
   div.textContent = text;
+
+  if (sender === "ai" && includeResolveBtn) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "btn btn-primary";
+    btn.style.marginTop = "0.55rem";
+    btn.style.display = "block";
+    btn.setAttribute("data-action", "auto-resolve");
+    btn.textContent = "Execute AI Stockout Resolution Now";
+    div.appendChild(btn);
+  }
+
   chatLog.appendChild(div);
   chatLog.scrollTop = chatLog.scrollHeight;
 }
 
-// Sidebar View Switcher
-document.querySelectorAll(".nav-item").forEach((btn) => {
-  btn.addEventListener("click", () => {
-    document.querySelectorAll(".nav-item").forEach((b) => b.classList.remove("active"));
-    btn.classList.add("active");
-    const target = btn.getAttribute("data-view");
-    document.querySelectorAll(".view-section").forEach((v) => v.classList.remove("active"));
-    document.getElementById(target).classList.add("active");
-    document.getElementById("pageTitle").textContent = btn.textContent.trim();
-  });
-});
+function autoResolveAll() {
+  const clinic = document.getElementById("clinicSelect").value;
+  const ctxKey = document.getElementById("regionSelect").value;
+  let fixedCount = 0;
 
-// Dark/Light Theme Toggle
-document.getElementById("themeToggleBtn").addEventListener("click", () => {
-  document.body.classList.toggle("dark-mode");
-  drawChart(lastEvaluated);
-});
+  state.facilities[clinic].forEach((item) => {
+    const evalItem = evaluateMedicine(item, ctxKey);
+    if (evalItem.status !== "optimal") {
+      item.stock += Math.ceil(evalItem.adjustedDaily * 9);
+      fixedCount++;
+    }
+  });
+
+  saveState();
+  renderAll();
+
+  if (fixedCount > 0) {
+    const msg = `AI Optimizer balanced ${fixedCount} at-risk drugs at ${clinic} via CHC & Cold-Chain Depot transfers.`;
+    logAudit(msg);
+    showToast(msg);
+    appendMessage(`${msg} Clinic Resilience is now 100%.`, "ai");
+  } else {
+    showToast("All essential stocks are already optimal!");
+    appendMessage(`All stocks at ${clinic} are already in the optimal zone.`, "ai");
+  }
+}
+
+function pullLateralStock(id) {
+  const clinic = document.getElementById("clinicSelect").value;
+  const ctxKey = document.getElementById("regionSelect").value;
+  const list = state.facilities[clinic];
+  const item = list.find((m) => m.id === Number(id));
+  if (!item) return;
+
+  const evalItem = evaluateMedicine(item, ctxKey);
+  const qty = Math.ceil(evalItem.adjustedDaily * 6);
+  item.stock += qty;
+  saveState();
+  renderAll();
+
+  const msg = `Dispatched +${qty} units of ${item.name} to ${clinic} via CHC lateral pull.`;
+  logAudit(msg);
+  showToast(msg);
+  appendMessage(`${msg} Updated runway: ${evaluateMedicine(item, ctxKey).daysLeft} days.`, "ai");
+}
 
 function drawChart(evaluated) {
+  const canvas = document.getElementById("forecastCanvas");
   if (!canvas || !canvas.getContext) return;
   const ctx = canvas.getContext("2d");
   const w = canvas.width, h = canvas.height;
@@ -91,8 +129,7 @@ function drawChart(evaluated) {
   const padL = 44, padR = 20, padT = 24, padB = 28;
   const plotW = w - padL - padR, plotH = h - padT - padB;
 
-  // Danger Zone Highlight (Bottom 20% Safety Floor)
-  ctx.fillStyle = isDark ? "rgba(220, 38, 38, 0.12)" : "rgba(254, 226, 226, 0.45)";
+  ctx.fillStyle = isDark ? "rgba(220, 38, 38, 0.14)" : "rgba(254, 226, 226, 0.45)";
   ctx.fillRect(padL, padT + plotH * 0.8, plotW, plotH * 0.2);
 
   ctx.strokeStyle = gridCol;
@@ -136,68 +173,10 @@ function drawChart(evaluated) {
   });
 }
 
-// Interactive Hover Tooltip on Chart
-canvas.addEventListener("mousemove", (e) => {
-  if (!lastEvaluated.length) return;
-  const rect = canvas.getBoundingClientRect();
-  const relX = (e.clientX - rect.left) / rect.width;
-  const day = Math.min(14, Math.max(0, Math.round(((relX * canvas.width - 44) / (canvas.width - 64)) * 14)));
-  const topItems = [...lastEvaluated].sort((a, b) => a.daysLeft - b.daysLeft).slice(0, 4);
-  const lines = [`Day ${day} Projected Stock:`].concat(
-    topItems.map((m) => `• ${m.name.split(" ")[0]}: ${m.trajectory[day]} units`)
-  );
-  chartTooltip.textContent = lines.join("\n");
-  chartTooltip.style.display = "block";
-});
-canvas.addEventListener("mouseleave", () => {
-  chartTooltip.style.display = "none";
-});
-
-window.pullLateralStock = function (id) {
-  const clinic = clinicSelect.value;
-  const ctxKey = regionSelect.value;
-  const list = state.facilities[clinic];
-  const item = list.find((m) => m.id === id);
-  if (!item) return;
-
-  const evalItem = evaluateMedicine(item, ctxKey);
-  const qty = Math.ceil(evalItem.adjustedDaily * 6);
-  item.stock += qty;
-  saveState();
-  renderAll();
-  const msg = `Dispatched +${qty} units of ${item.name} to ${clinic} via CHC lateral pull.`;
-  logAudit(msg);
-  showToast(msg);
-  appendMessage(`${msg} New runway: ${evaluateMedicine(item, ctxKey).daysLeft} days.`, "ai");
-};
-
-// One-Click AI Auto-Resolve All Stockouts
-document.getElementById("autoResolveBtn").addEventListener("click", () => {
-  const clinic = clinicSelect.value;
-  const ctxKey = regionSelect.value;
-  let fixedCount = 0;
-  state.facilities[clinic].forEach((item) => {
-    const evalItem = evaluateMedicine(item, ctxKey);
-    if (evalItem.status !== "optimal") {
-      item.stock += Math.ceil(evalItem.adjustedDaily * 9);
-      fixedCount++;
-    }
-  });
-  saveState();
-  renderAll();
-  if (fixedCount > 0) {
-    const msg = `AI Optimizer balanced ${fixedCount} at-risk drugs at ${clinic} via CHC & Cold-Chain Depot transfers.`;
-    logAudit(msg);
-    showToast(msg);
-    appendMessage(`${msg} Clinic Resilience restored to 100%.`, "ai");
-  } else {
-    showToast("All essential stocks are already optimal!");
-  }
-});
-
 function renderNetwork() {
   const grid = document.getElementById("hubCardsGrid");
-  const ctxKey = regionSelect.value;
+  if (!grid) return;
+  const ctxKey = document.getElementById("regionSelect").value;
   grid.innerHTML = Object.entries(state.facilities)
     .map(([facName, meds]) => {
       const evals = meds.map((m) => evaluateMedicine(m, ctxKey));
@@ -217,12 +196,13 @@ function renderNetwork() {
 
 function renderAudit() {
   const ul = document.getElementById("auditList");
+  if (!ul) return;
   ul.innerHTML = state.audit.map((entry) => `<li>${sanitizeText(entry)}</li>`).join("");
 }
 
 function renderAll() {
-  const clinic = clinicSelect.value;
-  const ctxKey = regionSelect.value;
+  const clinic = document.getElementById("clinicSelect").value;
+  const ctxKey = document.getElementById("regionSelect").value;
   const profile = CONTEXT_PROFILES[ctxKey];
   const list = state.facilities[clinic] || [];
   const evaluated = list.map((m) => evaluateMedicine(m, ctxKey));
@@ -241,7 +221,6 @@ function renderAll() {
   document.getElementById("resilienceBar").style.width = `${resScore}%`;
   document.getElementById("contextNote").textContent = profile.note;
 
-  // Update Live Corridor Map Node Color & Status
   const nodeCircle = document.getElementById("targetNodeCircle");
   const corridorStatus = document.getElementById("corridorStatus");
   if (nodeCircle && corridorStatus) {
@@ -251,6 +230,7 @@ function renderAll() {
       : `NOMINAL: All supply routes green within ${profile.leadTimeDays}-day lead window.`;
   }
 
+  const inventoryBody = document.getElementById("inventoryBody");
   inventoryBody.innerHTML = evaluated
     .map((m) => {
       const pct = Math.min(100, Math.round((m.daysLeft / 14) * 100));
@@ -268,7 +248,7 @@ function renderAll() {
         <td>
           ${
             m.status === "critical"
-              ? `<button type="button" class="btn btn-pull" onclick="pullLateralStock(${m.id})">Pull CHC Stock</button>`
+              ? `<button type="button" class="btn btn-pull" data-pull-id="${m.id}">Pull CHC Stock</button>`
               : `<span style="color:var(--muted);font-size:0.8rem;">${sanitizeText(m.action)}</span>`
           }
         </td>
@@ -282,60 +262,105 @@ function renderAll() {
   renderAudit();
 }
 
-clinicSelect.addEventListener("change", () => {
-  renderAll();
-  logAudit(`Switched active facility view to ${clinicSelect.value}.`);
+// Global Click Delegation (Guarantees every button works reliably)
+document.addEventListener("click", (e) => {
+  const navBtn = e.target.closest(".nav-item");
+  if (navBtn) {
+    document.querySelectorAll(".nav-item").forEach((b) => b.classList.remove("active"));
+    navBtn.classList.add("active");
+    const target = navBtn.getAttribute("data-view");
+    document.querySelectorAll(".view-section").forEach((v) => v.classList.remove("active"));
+    const targetEl = document.getElementById(target);
+    if (targetEl) targetEl.classList.add("active");
+    document.getElementById("pageTitle").textContent = navBtn.textContent.trim();
+    return;
+  }
+
+  const pullBtn = e.target.closest("[data-pull-id]");
+  if (pullBtn) {
+    pullLateralStock(pullBtn.getAttribute("data-pull-id"));
+    return;
+  }
+
+  const pillBtn = e.target.closest(".pill-btn");
+  if (pillBtn) {
+    const prompt = pillBtn.getAttribute("data-prompt");
+    appendMessage(prompt, "user");
+    const ctxKey = document.getElementById("regionSelect").value;
+    const evaluated = state.facilities[document.getElementById("clinicSelect").value].map((i) => evaluateMedicine(i, ctxKey));
+    const hasCrit = evaluated.some((m) => m.status === "critical");
+    appendMessage(generateAssistantReply(prompt, evaluated, ctxKey), "ai", hasCrit);
+    return;
+  }
+
+  if (e.target.closest("#autoResolveBtn") || e.target.closest("[data-action='auto-resolve']")) {
+    autoResolveAll();
+    return;
+  }
+
+  if (e.target.closest("#themeToggleBtn")) {
+    document.body.classList.toggle("dark-mode");
+    drawChart(lastEvaluated);
+    return;
+  }
+
+  if (e.target.closest("#simulateDayBtn")) {
+    const clinic = document.getElementById("clinicSelect").value;
+    const ctxKey = document.getElementById("regionSelect").value;
+    state.facilities[clinic] = state.facilities[clinic].map((item) => {
+      const evalItem = evaluateMedicine(item, ctxKey);
+      return { ...item, stock: Math.max(0, Math.round(item.stock - evalItem.adjustedDaily)) };
+    });
+    saveState();
+    renderAll();
+    logAudit(`Simulated +24h dispensing at ${clinic}.`);
+    showToast("Simulated 24h clinic dispensing.");
+    return;
+  }
+
+  if (e.target.closest("#exportOrderBtn")) {
+    const clinic = document.getElementById("clinicSelect").value;
+    const ctxKey = document.getElementById("regionSelect").value;
+    const evaluated = state.facilities[clinic].map((i) => evaluateMedicine(i, ctxKey)).filter((m) => m.status !== "optimal");
+    const rows = [
+      ["Facility", "Medicine", "Current Stock", "Adjusted Burn", "Days Left", "Status", "Order Qty", "Est Cost (INR)"],
+      ...evaluated.map((m) => [clinic, m.name, m.stock, m.adjustedDaily, m.daysLeft, m.status.toUpperCase(), m.recommendedOrderQty, m.estOrderCost])
+    ];
+    const csv = rows.map((r) => r.join(",")).join("\n");
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
+    link.download = `MedGuard_Indent_${clinic}_${ctxKey}.csv`;
+    link.click();
+    logAudit(`Exported District Procurement Indent (${evaluated.length} items) for ${clinic}.`);
+    showToast("District Procurement Indent (.CSV) downloaded.");
+    return;
+  }
+
+  if (e.target.closest("#resetDataBtn")) {
+    state.facilities = structuredClone(DEFAULT_FACILITIES);
+    saveState();
+    renderAll();
+    logAudit("Reset all facility inventories to baseline levels.");
+    showToast("Baseline inventory restored.");
+  }
 });
 
-regionSelect.addEventListener("change", () => {
+document.getElementById("clinicSelect").addEventListener("change", (e) => {
   renderAll();
-  const ctxKey = regionSelect.value;
-  const evaluated = state.facilities[clinicSelect.value].map((i) => evaluateMedicine(i, ctxKey));
+  logAudit(`Switched active facility view to ${e.target.value}.`);
+});
+
+document.getElementById("regionSelect").addEventListener("change", (e) => {
+  renderAll();
+  const ctxKey = e.target.value;
+  const evaluated = state.facilities[document.getElementById("clinicSelect").value].map((i) => evaluateMedicine(i, ctxKey));
   logAudit(`Applied supply scenario: ${CONTEXT_PROFILES[ctxKey].label}.`);
-  appendMessage(generateAssistantReply("triage", evaluated, ctxKey), "ai");
-});
-
-document.getElementById("simulateDayBtn").addEventListener("click", () => {
-  const clinic = clinicSelect.value;
-  const ctxKey = regionSelect.value;
-  state.facilities[clinic] = state.facilities[clinic].map((item) => {
-    const evalItem = evaluateMedicine(item, ctxKey);
-    return { ...item, stock: Math.max(0, Math.round(item.stock - evalItem.adjustedDaily)) };
-  });
-  saveState();
-  renderAll();
-  logAudit(`Simulated +24h dispensing at ${clinic}.`);
-  showToast("Simulated 24h clinic dispensing.");
-});
-
-document.getElementById("exportOrderBtn").addEventListener("click", () => {
-  const clinic = clinicSelect.value;
-  const ctxKey = regionSelect.value;
-  const evaluated = state.facilities[clinic].map((i) => evaluateMedicine(i, ctxKey)).filter((m) => m.status !== "optimal");
-  const rows = [
-    ["Facility", "Medicine", "Current Stock", "Adjusted Burn", "Days Left", "Status", "Order Qty"],
-    ...evaluated.map((m) => [clinic, m.name, m.stock, m.adjustedDaily, m.daysLeft, m.status.toUpperCase(), m.recommendedOrderQty])
-  ];
-  const csv = rows.map((r) => r.join(",")).join("\n");
-  const link = document.createElement("a");
-  link.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
-  link.download = `MedGuard_Indent_${clinic}_${ctxKey}.csv`;
-  link.click();
-  logAudit(`Exported District Procurement Indent (${evaluated.length} items) for ${clinic}.`);
-  showToast("District Procurement Indent (.CSV) downloaded.");
-});
-
-document.getElementById("resetDataBtn").addEventListener("click", () => {
-  state.facilities = structuredClone(DEFAULT_FACILITIES);
-  saveState();
-  renderAll();
-  logAudit("Reset all facility inventories to baseline levels.");
-  showToast("Baseline inventory restored.");
+  appendMessage(generateAssistantReply("triage", evaluated, ctxKey), "ai", evaluated.some((m) => m.status === "critical"));
 });
 
 document.getElementById("addMedForm").addEventListener("submit", (e) => {
   e.preventDefault();
-  const clinic = clinicSelect.value;
+  const clinic = document.getElementById("clinicSelect").value;
   const name = document.getElementById("medName").value.trim();
   const stock = Number(document.getElementById("medStock").value);
   const dailyUsage = Number(document.getElementById("medDaily").value);
@@ -349,7 +374,7 @@ document.getElementById("addMedForm").addEventListener("submit", (e) => {
     existing.dailyUsage = dailyUsage;
     existing.criticality = criticality;
   } else {
-    list.push({ id: Date.now(), name, stock, dailyUsage, criticality, coldChain: false });
+    list.push({ id: Date.now(), name, stock, dailyUsage, criticality, unitCost: 20, coldChain: false });
   }
   saveState();
   e.target.reset();
@@ -365,20 +390,31 @@ document.getElementById("chatForm").addEventListener("submit", (e) => {
   if (!query) return;
   appendMessage(query, "user");
   input.value = "";
-  const ctxKey = regionSelect.value;
-  const evaluated = state.facilities[clinicSelect.value].map((i) => evaluateMedicine(i, ctxKey));
-  appendMessage(generateAssistantReply(query, evaluated, ctxKey), "ai");
+  const ctxKey = document.getElementById("regionSelect").value;
+  const evaluated = state.facilities[document.getElementById("clinicSelect").value].map((i) => evaluateMedicine(i, ctxKey));
+  const hasCrit = evaluated.some((m) => m.status === "critical");
+  appendMessage(generateAssistantReply(query, evaluated, ctxKey), "ai", hasCrit);
 });
 
-document.querySelectorAll(".pill-btn").forEach((btn) => {
-  btn.addEventListener("click", () => {
-    const prompt = btn.getAttribute("data-prompt");
-    appendMessage(prompt, "user");
-    const ctxKey = regionSelect.value;
-    const evaluated = state.facilities[clinicSelect.value].map((i) => evaluateMedicine(i, ctxKey));
-    appendMessage(generateAssistantReply(prompt, evaluated, ctxKey), "ai");
+const canvasEl = document.getElementById("forecastCanvas");
+const tooltipEl = document.getElementById("chartTooltip");
+if (canvasEl && tooltipEl) {
+  canvasEl.addEventListener("mousemove", (e) => {
+    if (!lastEvaluated.length) return;
+    const rect = canvasEl.getBoundingClientRect();
+    const relX = (e.clientX - rect.left) / rect.width;
+    const day = Math.min(14, Math.max(0, Math.round(((relX * canvasEl.width - 44) / (canvasEl.width - 64)) * 14)));
+    const topItems = [...lastEvaluated].sort((a, b) => a.daysLeft - b.daysLeft).slice(0, 4);
+    const lines = [`Day ${day} Projected Stock:`].concat(
+      topItems.map((m) => `• ${m.name.split(" ")[0]}: ${m.trajectory[day]} units`)
+    );
+    tooltipEl.textContent = lines.join("\n");
+    tooltipEl.style.display = "block";
   });
-});
+  canvasEl.addEventListener("mouseleave", () => {
+    tooltipEl.style.display = "none";
+  });
+}
 
 renderAll();
-appendMessage("MedGuard AI Enterprise Command ready. Hover over the trajectory chart or click 'Auto-Resolve Stockouts' to optimize district supply.", "ai");
+appendMessage("MedGuard AI Co-Pilot ready. Try asking about 'outbreak surge', 'procurement budget', or click 'Auto-Resolve Stockouts'.", "ai", true);
