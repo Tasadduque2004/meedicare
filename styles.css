@@ -251,3 +251,17 @@ td { padding: 0.65rem 0.5rem; border-bottom: 1px solid var(--border); vertical-a
   .visual-row, .dashboard-grid { grid-template-columns: 1fr; }
   .inline-form { grid-template-columns: 1fr; }
 }
+
+/* Interactive Clickable Cards, Rows & Map Nodes */
+.kpi-card.clickable { cursor: pointer; position: relative; }
+.kpi-card.clickable:hover { border-color: var(--primary); box-shadow: 0 6px 16px rgba(13, 148, 136, 0.14); }
+.kpi-card.active-filter { outline: 2px solid var(--primary); background: var(--surface-alt); }
+.filter-chip {
+  font-size: 0.72rem; background: var(--info-bg); color: var(--info);
+  padding: 0.15rem 0.55rem; border-radius: 999px; margin-left: 0.4rem; vertical-align: middle;
+}
+tr.med-row { cursor: pointer; transition: background 0.12s; }
+tr.med-row:hover { background: var(--surface-alt); }
+.hub-card.clickable { cursor: pointer; transition: transform 0.15s, border-color 0.15s; }
+.hub-card.clickable:hover { transform: translateY(-2px); border-color: var(--primary); }
+.map-node:hover circle { filter: brightness(1.15); }

@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>MedGuard AI — District Healthcare Supply Command Center</title>
-  <link rel="stylesheet" href="styles.css?v=7" />
+  <link rel="stylesheet" href="styles.css?v=8" />
 </head>
 <body>
   <div class="app-shell">
@@ -82,39 +82,39 @@
       <main class="content-wrap" role="main">
         <!-- VIEW 1: COMMAND DASHBOARD -->
         <div id="dashboardView" class="view-section active">
-          <!-- KPI Row -->
+          <!-- Clickable KPI Filter Row -->
           <section class="kpi-row" aria-label="Key Supply Metrics">
-            <article class="kpi-card">
+            <article class="kpi-card clickable" data-filter="critical" role="button" tabindex="0" title="Click to filter Critical items">
               <div class="kpi-head">
                 <span>CRITICAL STOCKOUTS</span>
                 <span class="kpi-tag crit">&le; 3 Days</span>
               </div>
               <div id="criticalCount" class="kpi-num crit-text">0</div>
-              <div class="kpi-foot">Immediate CHC lateral pull</div>
+              <div class="kpi-foot">Click to filter critical rows</div>
             </article>
 
-            <article class="kpi-card">
+            <article class="kpi-card clickable" data-filter="warning" role="button" tabindex="0" title="Click to filter Warning items">
               <div class="kpi-head">
                 <span>REORDER WARNINGS</span>
                 <span class="kpi-tag warn">ROP Breached</span>
               </div>
               <div id="warningCount" class="kpi-num warn-text">0</div>
-              <div class="kpi-foot">Lead-time buffer triggered</div>
+              <div class="kpi-foot">Click to filter warning rows</div>
             </article>
 
-            <article class="kpi-card">
+            <article class="kpi-card clickable" data-filter="optimal" role="button" tabindex="0" title="Click to filter Optimal items">
               <div class="kpi-head">
                 <span>OPTIMAL RUNWAY</span>
                 <span class="kpi-tag ok">Protected</span>
               </div>
               <div id="optimalCount" class="kpi-num ok-text">0</div>
-              <div class="kpi-foot">Above Z-score safety floor</div>
+              <div class="kpi-foot">Click to filter optimal rows</div>
             </article>
 
-            <article class="kpi-card">
+            <article class="kpi-card clickable" data-filter="all" role="button" tabindex="0" title="Click to show all items">
               <div class="kpi-head">
                 <span>CLINIC RESILIENCE</span>
-                <span class="kpi-tag info">Live Score</span>
+                <span class="kpi-tag info">Show All</span>
               </div>
               <div id="resilienceScore" class="kpi-num info-text">100%</div>
               <div class="resilience-track"><div id="resilienceBar" class="resilience-fill"></div></div>
@@ -144,8 +144,8 @@
             <section class="panel corridor-panel">
               <div class="panel-header">
                 <div>
-                  <h2>Live Last-Mile Supply Corridor</h2>
-                  <p id="contextNote" class="panel-sub">Active district hub routing &amp; cold-chain status</p>
+                  <h2>Interactive Supply Corridor Map</h2>
+                  <p id="contextNote" class="panel-sub">Click any facility node (HQ, CHC, PHC) to switch view</p>
                 </div>
               </div>
               <svg class="corridor-svg" viewBox="0 0 360 195" role="img" aria-label="District Supply Corridor Map">
@@ -155,31 +155,29 @@
                     <stop offset="100%" stop-color="#2563eb"/>
                   </linearGradient>
                 </defs>
-                <!-- Connecting Lines -->
                 <path d="M 55 45 Q 175 25 185 95" stroke="url(#routeGrad)" stroke-width="3" fill="none" stroke-dasharray="6 4"/>
                 <path d="M 185 95 Q 250 135 305 150" stroke="#f59e0b" stroke-width="3" fill="none"/>
                 <path d="M 55 45 Q 95 145 185 95" stroke="#94a3b8" stroke-width="2" fill="none" stroke-dasharray="4 4"/>
 
-                <!-- Nodes -->
-                <g transform="translate(55,45)">
-                  <circle r="16" fill="#0f172a" stroke="#14b8a6" stroke-width="3"/>
+                <g class="map-node" data-switch-clinic="District-Depot" transform="translate(55,45)" style="cursor:pointer;">
+                  <circle r="17" fill="#0f172a" stroke="#14b8a6" stroke-width="3"/>
                   <text y="4" text-anchor="middle" fill="#fff" font-size="10" font-weight="bold">HQ</text>
-                  <text y="30" text-anchor="middle" fill="currentColor" font-size="10" font-weight="700">District Depot</text>
+                  <text y="31" text-anchor="middle" fill="currentColor" font-size="10" font-weight="700">District Depot</text>
                 </g>
 
-                <g transform="translate(185,95)">
-                  <circle r="18" fill="#0d9488" stroke="#ccfbf1" stroke-width="3"/>
+                <g class="map-node" data-switch-clinic="CHC-Block-HQ" transform="translate(185,95)" style="cursor:pointer;">
+                  <circle r="19" fill="#0d9488" stroke="#ccfbf1" stroke-width="3"/>
                   <text y="4" text-anchor="middle" fill="#fff" font-size="10" font-weight="bold">CHC</text>
-                  <text y="32" text-anchor="middle" fill="currentColor" font-size="10" font-weight="700">Block Hub (3h ETA)</text>
+                  <text y="33" text-anchor="middle" fill="currentColor" font-size="10" font-weight="700">Block Hub (3h)</text>
                 </g>
 
-                <g transform="translate(305,150)">
-                  <circle id="targetNodeCircle" r="18" fill="#dc2626" stroke="#fee2e2" stroke-width="3"/>
+                <g class="map-node" data-switch-clinic="PHC-Rampur" transform="translate(305,150)" style="cursor:pointer;">
+                  <circle id="targetNodeCircle" r="19" fill="#dc2626" stroke="#fee2e2" stroke-width="3"/>
                   <text y="4" text-anchor="middle" fill="#fff" font-size="10" font-weight="bold">PHC</text>
-                  <text y="30" text-anchor="middle" fill="currentColor" font-size="10" font-weight="700">Last-Mile Clinic</text>
+                  <text y="31" text-anchor="middle" fill="currentColor" font-size="10" font-weight="700">PHC Rampur</text>
                 </g>
               </svg>
-              <div id="corridorStatus" class="corridor-status">Alert: Lateral dispatch corridor primed for critical drugs.</div>
+              <div id="corridorStatus" class="corridor-status">Click any node above to inspect facility stock.</div>
             </section>
           </div>
 
@@ -190,10 +188,13 @@
               <section class="panel">
                 <div class="panel-header">
                   <div>
-                    <h2>Essential Drug Inventory &amp; Reorder Matrix</h2>
-                    <p class="panel-sub">Real-time runway bars, Z-score safety buffers &amp; 1-click emergency reallocation</p>
+                    <h2>Essential Drug Inventory <span id="filterLabel" class="filter-chip">All Items</span></h2>
+                    <p class="panel-sub">Click any medicine row for AI substitute &amp; clinical analysis</p>
                   </div>
-                  <button id="resetDataBtn" class="btn btn-ghost" type="button">Reset Baseline</button>
+                  <div style="display:flex;gap:0.4rem;">
+                    <button id="clearFilterBtn" class="btn btn-ghost" type="button" style="display:none;">Show All</button>
+                    <button id="resetDataBtn" class="btn btn-ghost" type="button">Reset Baseline</button>
+                  </div>
                 </div>
 
                 <form id="addMedForm" class="inline-form" aria-label="Update or add medicine stock">
@@ -257,7 +258,7 @@
             <div class="panel-header">
               <div>
                 <h2>District Multi-Facility Stock Matrix &amp; Lateral Hubs</h2>
-                <p class="panel-sub">Live comparison across rural PHCs, Block CHCs, and Cold-Chain Depots</p>
+                <p class="panel-sub">Click any facility card below to open its live Command Dashboard</p>
               </div>
             </div>
             <div id="hubCardsGrid" class="hub-cards-grid"></div>
@@ -284,8 +285,7 @@
   <!-- Toast Notification -->
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script src="engine.js?v=7"></script>
-  <script src="app.js?v=7"></script>
+  <script src="engine.js?v=8"></script>
+  <script src="app.js?v=8"></script>
 </body>
 </html>
-

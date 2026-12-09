@@ -1,4 +1,4 @@
-﻿const STORAGE_KEY = "medguard_enterprise_v7";
+﻿const STORAGE_KEY = "medguard_enterprise_v8";
 
 const DEFAULT_FACILITIES = {
   "PHC-Rampur": [
@@ -26,6 +26,7 @@ let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || {
 };
 
 let lastEvaluated = [];
+let activeStatusFilter = "all";
 
 function saveState() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -69,6 +70,26 @@ function appendMessage(text, sender, includeResolveBtn = false) {
   chatLog.scrollTop = chatLog.scrollHeight;
 }
 
+function switchView(viewId, labelText) {
+  document.querySelectorAll(".nav-item").forEach((b) => {
+    b.classList.toggle("active", b.getAttribute("data-view") === viewId);
+  });
+  document.querySelectorAll(".view-section").forEach((v) => v.classList.remove("active"));
+  const targetEl = document.getElementById(viewId);
+  if (targetEl) targetEl.classList.add("active");
+  if (labelText) document.getElementById("pageTitle").textContent = labelText;
+}
+
+function switchFacility(facId) {
+  const sel = document.getElementById("clinicSelect");
+  if (!sel || !state.facilities[facId]) return;
+  sel.value = facId;
+  activeStatusFilter = "all";
+  renderAll();
+  logAudit(`Switched active facility to ${facId}.`);
+  showToast(`Viewing ${facId}`);
+}
+
 function autoResolveAll() {
   const clinic = document.getElementById("clinicSelect").value;
   const ctxKey = document.getElementById("regionSelect").value;
@@ -82,6 +103,7 @@ function autoResolveAll() {
     }
   });
 
+  activeStatusFilter = "all";
   saveState();
   renderAll();
 
@@ -182,11 +204,12 @@ function renderNetwork() {
       const evals = meds.map((m) => evaluateMedicine(m, ctxKey));
       const crits = evals.filter((e) => e.status === "critical").length;
       return `
-      <div class="hub-card">
+      <div class="hub-card clickable" data-open-facility="${sanitizeText(facName)}" role="button" tabindex="0">
         <h3>${sanitizeText(facName)}</h3>
         <p class="panel-sub">${meds.length} tracked essential drugs • Resilience: <strong>${calculateResilienceScore(evals)}%</strong></p>
-        <div style="margin-top:0.65rem;">
+        <div style="margin-top:0.65rem;display:flex;justify-content:space-between;align-items:center;">
           <span class="badge ${crits > 0 ? "critical" : "optimal"}">${crits > 0 ? crits + " Critical Deficit" : "Surplus / Healthy Hub"}</span>
+          <span style="font-size:0.76rem;color:var(--primary);font-weight:600;">Open Dashboard &rarr;</span>
         </div>
       </div>
     `;
@@ -213,72 +236,122 @@ function renderAll() {
   const optNum = evaluated.filter((i) => i.status === "optimal").length;
   const resScore = calculateResilienceScore(evaluated);
 
-  document.getElementById("contextBadge").textContent = profile.label;
+  document.getElementById("contextBadge").textContent = `${clinic} • ${profile.label}`;
   document.getElementById("criticalCount").textContent = critNum;
   document.getElementById("warningCount").textContent = warnNum;
   document.getElementById("optimalCount").textContent = optNum;
   document.getElementById("resilienceScore").textContent = `${resScore}%`;
   document.getElementById("resilienceBar").style.width = `${resScore}%`;
-  document.getElementById("contextNote").textContent = profile.note;
+
+  // Highlight active KPI filter card
+  document.querySelectorAll(".kpi-card[data-filter]").forEach((card) => {
+    card.classList.toggle("active-filter", card.getAttribute("data-filter") === activeStatusFilter && activeStatusFilter !== "all");
+  });
+
+  const filterLabel = document.getElementById("filterLabel");
+  const clearFilterBtn = document.getElementById("clearFilterBtn");
+  if (filterLabel && clearFilterBtn) {
+    filterLabel.textContent = activeStatusFilter === "all" ? "All Items" : `${activeStatusFilter.toUpperCase()} Only`;
+    clearFilterBtn.style.display = activeStatusFilter === "all" ? "none" : "inline-block";
+  }
 
   const nodeCircle = document.getElementById("targetNodeCircle");
   const corridorStatus = document.getElementById("corridorStatus");
   if (nodeCircle && corridorStatus) {
     nodeCircle.setAttribute("fill", critNum > 0 ? "#dc2626" : warnNum > 0 ? "#d97706" : "#059669");
     corridorStatus.textContent = critNum > 0
-      ? `ALERT: ${critNum} critical medicine(s) queued for 3h lateral CHC van transfer.`
-      : `NOMINAL: All supply routes green within ${profile.leadTimeDays}-day lead window.`;
+      ? `ALERT at ${clinic}: ${critNum} critical item(s) queued for 3h CHC van transfer.`
+      : `NOMINAL at ${clinic}: All supply routes green within ${profile.leadTimeDays}-day lead window.`;
   }
 
+  const visibleRows = activeStatusFilter === "all"
+    ? evaluated
+    : evaluated.filter((m) => m.status === activeStatusFilter);
+
   const inventoryBody = document.getElementById("inventoryBody");
-  inventoryBody.innerHTML = evaluated
-    .map((m) => {
-      const pct = Math.min(100, Math.round((m.daysLeft / 14) * 100));
-      const fillCol = m.status === "critical" ? "#dc2626" : m.status === "warning" ? "#d97706" : "#059669";
-      return `
-      <tr>
-        <td><strong>${sanitizeText(m.name)}</strong>${m.coldChain ? " ❄️" : ""}</td>
-        <td><strong>${m.stock}</strong> <span style="color:var(--muted);font-size:0.75rem;">(ROP ${Math.ceil(m.adjustedDaily * m.reorderPointDays)})</span></td>
-        <td>${m.adjustedDaily}/d</td>
-        <td>
-          <strong>${m.daysLeft}d</strong>
-          <div class="runway-bar"><div class="runway-fill" style="width:${pct}%;background:${fillCol};"></div></div>
-        </td>
-        <td><span class="badge ${m.status}">${m.status.toUpperCase()}</span></td>
-        <td>
-          ${
-            m.status === "critical"
-              ? `<button type="button" class="btn btn-pull" data-pull-id="${m.id}">Pull CHC Stock</button>`
-              : `<span style="color:var(--muted);font-size:0.8rem;">${sanitizeText(m.action)}</span>`
-          }
-        </td>
-      </tr>
-    `;
-    })
-    .join("");
+  inventoryBody.innerHTML = visibleRows.length
+    ? visibleRows
+        .map((m) => {
+          const pct = Math.min(100, Math.round((m.daysLeft / 14) * 100));
+          const fillCol = m.status === "critical" ? "#dc2626" : m.status === "warning" ? "#d97706" : "#059669";
+          return `
+          <tr class="med-row" data-inspect-med="${sanitizeText(m.name)}" title="Click row for AI clinical & substitute briefing">
+            <td><strong>${sanitizeText(m.name)}</strong>${m.coldChain ? " ❄️" : ""}</td>
+            <td><strong>${m.stock}</strong> <span style="color:var(--muted);font-size:0.75rem;">(ROP ${Math.ceil(m.adjustedDaily * m.reorderPointDays)})</span></td>
+            <td>${m.adjustedDaily}/d</td>
+            <td>
+              <strong>${m.daysLeft}d</strong>
+              <div class="runway-bar"><div class="runway-fill" style="width:${pct}%;background:${fillCol};"></div></div>
+            </td>
+            <td><span class="badge ${m.status}">${m.status.toUpperCase()}</span></td>
+            <td>
+              ${
+                m.status === "critical"
+                  ? `<button type="button" class="btn btn-pull" data-pull-id="${m.id}">Pull CHC Stock</button>`
+                  : `<span style="color:var(--muted);font-size:0.8rem;">${sanitizeText(m.action)}</span>`
+              }
+            </td>
+          </tr>
+        `;
+        })
+        .join("")
+    : `<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:1.25rem;">No medicines currently in <strong>${activeStatusFilter.toUpperCase()}</strong> category.</td></tr>`;
 
   drawChart(evaluated);
   renderNetwork();
   renderAudit();
 }
 
-// Global Click Delegation (Guarantees every button works reliably)
+// Unified Global Click Handler for Every Interactive Element
 document.addEventListener("click", (e) => {
   const navBtn = e.target.closest(".nav-item");
   if (navBtn) {
-    document.querySelectorAll(".nav-item").forEach((b) => b.classList.remove("active"));
-    navBtn.classList.add("active");
-    const target = navBtn.getAttribute("data-view");
-    document.querySelectorAll(".view-section").forEach((v) => v.classList.remove("active"));
-    const targetEl = document.getElementById(target);
-    if (targetEl) targetEl.classList.add("active");
-    document.getElementById("pageTitle").textContent = navBtn.textContent.trim();
+    switchView(navBtn.getAttribute("data-view"), navBtn.textContent.trim());
+    return;
+  }
+
+  const kpiCard = e.target.closest(".kpi-card[data-filter]");
+  if (kpiCard) {
+    const chosen = kpiCard.getAttribute("data-filter");
+    activeStatusFilter = activeStatusFilter === chosen ? "all" : chosen;
+    renderAll();
+    showToast(activeStatusFilter === "all" ? "Showing all medicines" : `Filtered by ${activeStatusFilter.toUpperCase()}`);
+    return;
+  }
+
+  if (e.target.closest("#clearFilterBtn")) {
+    activeStatusFilter = "all";
+    renderAll();
+    return;
+  }
+
+  const mapNode = e.target.closest("[data-switch-clinic]");
+  if (mapNode) {
+    switchFacility(mapNode.getAttribute("data-switch-clinic"));
+    return;
+  }
+
+  const hubCard = e.target.closest("[data-open-facility]");
+  if (hubCard) {
+    switchFacility(hubCard.getAttribute("data-open-facility"));
+    switchView("dashboardView", "Command Dashboard");
     return;
   }
 
   const pullBtn = e.target.closest("[data-pull-id]");
   if (pullBtn) {
+    e.stopPropagation();
     pullLateralStock(pullBtn.getAttribute("data-pull-id"));
+    return;
+  }
+
+  const medRow = e.target.closest("tr[data-inspect-med]");
+  if (medRow) {
+    const medName = medRow.getAttribute("data-inspect-med");
+    const ctxKey = document.getElementById("regionSelect").value;
+    const evaluated = state.facilities[document.getElementById("clinicSelect").value].map((i) => evaluateMedicine(i, ctxKey));
+    appendMessage(`Inspect ${medName}`, "user");
+    appendMessage(generateAssistantReply(medName, evaluated, ctxKey), "ai");
     return;
   }
 
@@ -288,8 +361,7 @@ document.addEventListener("click", (e) => {
     appendMessage(prompt, "user");
     const ctxKey = document.getElementById("regionSelect").value;
     const evaluated = state.facilities[document.getElementById("clinicSelect").value].map((i) => evaluateMedicine(i, ctxKey));
-    const hasCrit = evaluated.some((m) => m.status === "critical");
-    appendMessage(generateAssistantReply(prompt, evaluated, ctxKey), "ai", hasCrit);
+    appendMessage(generateAssistantReply(prompt, evaluated, ctxKey), "ai", evaluated.some((m) => m.status === "critical"));
     return;
   }
 
@@ -301,6 +373,7 @@ document.addEventListener("click", (e) => {
   if (e.target.closest("#themeToggleBtn")) {
     document.body.classList.toggle("dark-mode");
     drawChart(lastEvaluated);
+    showToast(document.body.classList.contains("dark-mode") ? "Dark Command Mode ON" : "Light Mode ON");
     return;
   }
 
@@ -338,6 +411,7 @@ document.addEventListener("click", (e) => {
 
   if (e.target.closest("#resetDataBtn")) {
     state.facilities = structuredClone(DEFAULT_FACILITIES);
+    activeStatusFilter = "all";
     saveState();
     renderAll();
     logAudit("Reset all facility inventories to baseline levels.");
@@ -346,8 +420,7 @@ document.addEventListener("click", (e) => {
 });
 
 document.getElementById("clinicSelect").addEventListener("change", (e) => {
-  renderAll();
-  logAudit(`Switched active facility view to ${e.target.value}.`);
+  switchFacility(e.target.value);
 });
 
 document.getElementById("regionSelect").addEventListener("change", (e) => {
@@ -392,8 +465,7 @@ document.getElementById("chatForm").addEventListener("submit", (e) => {
   input.value = "";
   const ctxKey = document.getElementById("regionSelect").value;
   const evaluated = state.facilities[document.getElementById("clinicSelect").value].map((i) => evaluateMedicine(i, ctxKey));
-  const hasCrit = evaluated.some((m) => m.status === "critical");
-  appendMessage(generateAssistantReply(query, evaluated, ctxKey), "ai", hasCrit);
+  appendMessage(generateAssistantReply(query, evaluated, ctxKey), "ai", evaluated.some((m) => m.status === "critical"));
 });
 
 const canvasEl = document.getElementById("forecastCanvas");
@@ -417,4 +489,4 @@ if (canvasEl && tooltipEl) {
 }
 
 renderAll();
-appendMessage("MedGuard AI Co-Pilot ready. Try asking about 'outbreak surge', 'procurement budget', or click 'Auto-Resolve Stockouts'.", "ai", true);
+appendMessage("MedGuard AI Co-Pilot ready. Click any KPI card, map node, or medicine row to inspect live supply intelligence.", "ai", true);
