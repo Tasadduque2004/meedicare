@@ -514,3 +514,34 @@ document.addEventListener("keydown", (e) => {
     switchView("auditView", "Procurement & Audit Log");
   }
 });
+
+// Landing Screen <-> Command Center Screen Transition
+function openCommandCenter() {
+  const landing = document.getElementById("landingScreen");
+  const app = document.getElementById("appScreen");
+  if (landing && app) {
+    landing.classList.add("hidden-screen");
+    app.classList.remove("hidden-screen");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    renderAll();
+    showToast("Command Center Active — Monitoring PHC Rampur");
+  }
+}
+
+function openLandingScreen() {
+  const landing = document.getElementById("landingScreen");
+  const app = document.getElementById("appScreen");
+  if (landing && app) {
+    app.classList.add("hidden-screen");
+    landing.classList.remove("hidden-screen");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+}
+
+document.addEventListener("click", (e) => {
+  if (e.target.closest(".launch-app-btn")) {
+    openCommandCenter();
+  } else if (e.target.closest("#backToLandingBtn")) {
+    openLandingScreen();
+  }
+});
