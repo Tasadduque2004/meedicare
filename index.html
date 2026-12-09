@@ -3,138 +3,236 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MedGuard AI — Predictive Last-Mile Medicine Supply System</title>
+  <title>MedGuard AI — District Healthcare Supply Command Center</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <header class="topbar" role="banner">
-    <div class="brand">
-      <span class="logo" aria-hidden="true">+</span>
-      <div>
-        <h1>MedGuard AI <span class="pill">PRO TRIAGE</span></h1>
-        <p>Predictive Last-Mile Essential Medicine Stockout Prevention</p>
+  <div class="app-shell">
+    <!-- Left Navigation Sidebar -->
+    <aside class="sidebar" aria-label="Primary Navigation">
+      <div class="sidebar-brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M12 5v14M5 12h14"/>
+          </svg>
+        </div>
+        <div>
+          <span class="brand-title">MedGuard<span class="accent">AI</span></span>
+          <span class="brand-sub">Last-Mile Supply OS</span>
+        </div>
       </div>
-    </div>
-    <div class="context-controls">
-      <label for="regionSelect">Clinic Context:</label>
-      <select id="regionSelect" aria-label="Select clinic region context">
-        <option value="rural_monsoon">Rural PHC — Monsoon Surge (+35% Burn, 5d Lead)</option>
-        <option value="urban_peri">Peri-Urban Clinic — Standard Supply (2d Lead)</option>
-        <option value="remote_hill">Remote Hill Sub-Center — Cold-Chain Sensitive (6d Lead)</option>
-      </select>
-    </div>
-  </header>
 
-  <main class="container" role="main">
-    <!-- KPI Summary Cards -->
-    <section class="kpi-grid" aria-label="Inventory Risk Overview">
-      <article class="card kpi-card critical">
-        <h2>Critical Stockout Risk (&le;3 Days)</h2>
-        <p id="criticalCount" class="kpi-value">0</p>
-        <span class="kpi-sub">Immediate lateral transfer required</span>
-      </article>
-      <article class="card kpi-card warning">
-        <h2>Reorder Warning (Lead-Time Buffer)</h2>
-        <p id="warningCount" class="kpi-value">0</p>
-        <span class="kpi-sub">Procurement order triggered</span>
-      </article>
-      <article class="card kpi-card optimal">
-        <h2>Optimal Stock (&gt;Buffer)</h2>
-        <p id="optimalCount" class="kpi-value">0</p>
-        <span class="kpi-sub">Supply runway secure</span>
-      </article>
-      <article class="card kpi-card info">
-        <h2>Clinic Resilience Score</h2>
-        <p id="resilienceScore" class="kpi-value">100%</p>
-        <span id="contextNote" class="kpi-sub">Evaluating supply buffer...</span>
-      </article>
-    </section>
+      <div class="sidebar-section">
+        <span class="nav-label">ACTIVE FACILITY</span>
+        <select id="clinicSelect" class="sidebar-select" aria-label="Select Health Facility">
+          <option value="PHC-Rampur">PHC Rampur (Rural Block)</option>
+          <option value="CHC-Block-HQ">CHC Block HQ (Hub)</option>
+          <option value="District-Depot">District Cold-Chain Depot</option>
+        </select>
+      </div>
 
-    <!-- Visual Forecast & Lateral Network Bar -->
-    <section class="analytics-grid" aria-label="Predictive Analytics and Hub Network">
-      <article class="card">
-        <div class="section-header">
-          <h2>14-Day Stock Depletion Trajectory (Critical &amp; Watchlist Items)</h2>
-          <span class="legend">
-            <i class="dot crit"></i> Critical &nbsp;
-            <i class="dot warn"></i> Warning &nbsp;
-            <i class="dot ok"></i> Optimal
-          </span>
+      <nav class="sidebar-nav">
+        <button type="button" class="nav-item active" data-view="dashboardView">
+          <span>Command Dashboard</span>
+        </button>
+        <button type="button" class="nav-item" data-view="networkView">
+          <span>District Hub Network</span>
+        </button>
+        <button type="button" class="nav-item" data-view="auditView">
+          <span>Procurement &amp; Audit Log</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="engine-status">
+          <span id="statusDot" class="pulse-dot"></span>
+          <div>
+            <strong id="engineModeText">Hybrid Edge Engine</strong>
+            <small>Holt-Winters + Z-Score ROP</small>
+          </div>
         </div>
-        <canvas id="forecastCanvas" width="760" height="210" aria-label="14-day medicine stock depletion chart"></canvas>
-      </article>
+      </div>
+    </aside>
 
-      <article class="card">
-        <div class="section-header">
-          <h2>Nearby Hub Lateral Transfer Network</h2>
+    <!-- Main Content Area -->
+    <div class="main-area">
+      <header class="topbar" role="banner">
+        <div class="topbar-left">
+          <h1 id="pageTitle">Command Dashboard</h1>
+          <span id="contextBadge" class="context-pill">Rural PHC — Monsoon Surge (+35% Burn, 5d Lead)</span>
         </div>
-        <p class="helper-text">Instant peer-to-peer emergency stock pull when district warehouse transit is delayed.</p>
-        <div id="hubList" class="hub-list"></div>
-      </article>
-    </section>
+        <div class="topbar-right">
+          <label for="regionSelect" class="sr-only">Supply Scenario</label>
+          <select id="regionSelect" class="top-select" aria-label="Select supply chain scenario">
+            <option value="rural_monsoon">Scenario: Monsoon Surge (+35% Burn, 5d Lead)</option>
+            <option value="urban_peri">Scenario: Normal Supply (Baseline, 2d Lead)</option>
+            <option value="remote_hill">Scenario: Remote Hill Terrain (6d Lead, Cold-Chain)</option>
+          </select>
+          <button id="simulateDayBtn" class="btn btn-secondary" type="button">+ Simulate 24h</button>
+          <button id="exportOrderBtn" class="btn btn-primary" type="button">Export Indent (.CSV)</button>
+        </div>
+      </header>
 
-    <div class="workspace">
-      <!-- Inventory & Predictive Table -->
-      <section class="card inventory-section" aria-labelledby="invHeading">
-        <div class="section-header">
-          <h2 id="invHeading">Essential Medicine Inventory &amp; Burn-Rate Forecast</h2>
-          <div class="btn-group">
-            <button id="simulateDayBtn" class="btn secondary" type="button">Simulate +1 Day</button>
-            <button id="exportOrderBtn" class="btn outline" type="button">Download Order (.CSV)</button>
-            <button id="resetDataBtn" class="btn ghost" type="button" title="Reset Demo Data">Reset</button>
+      <main class="content-wrap" role="main">
+        <!-- VIEW 1: COMMAND DASHBOARD -->
+        <div id="dashboardView" class="view-section active">
+          <!-- KPI Row -->
+          <section class="kpi-row" aria-label="Key Supply Metrics">
+            <article class="kpi-card">
+              <div class="kpi-head">
+                <span>CRITICAL STOCKOUTS</span>
+                <span class="kpi-tag crit">&le; 3 Days</span>
+              </div>
+              <div id="criticalCount" class="kpi-num crit-text">0</div>
+              <div class="kpi-foot">Requires immediate CHC pull</div>
+            </article>
+
+            <article class="kpi-card">
+              <div class="kpi-head">
+                <span>REORDER WARNINGS</span>
+                <span class="kpi-tag warn">ROP Breached</span>
+              </div>
+              <div id="warningCount" class="kpi-num warn-text">0</div>
+              <div class="kpi-foot">Lead-time buffer triggered</div>
+            </article>
+
+            <article class="kpi-card">
+              <div class="kpi-head">
+                <span>OPTIMAL RUNWAY</span>
+                <span class="kpi-tag ok">Protected</span>
+              </div>
+              <div id="optimalCount" class="kpi-num ok-text">0</div>
+              <div class="kpi-foot">Above Z-score safety stock</div>
+            </article>
+
+            <article class="kpi-card">
+              <div class="kpi-head">
+                <span>RESILIENCE INDEX</span>
+                <span class="kpi-tag info">Weighted</span>
+              </div>
+              <div id="resilienceScore" class="kpi-num info-text">100%</div>
+              <div id="contextNote" class="kpi-foot">Monitoring supply chain...</div>
+            </article>
+          </section>
+
+          <!-- Main Split Grid -->
+          <div class="dashboard-grid">
+            <div class="left-col">
+              <!-- Forecast Chart Card -->
+              <section class="panel">
+                <div class="panel-header">
+                  <div>
+                    <h2>14-Day Depletion Trajectory &amp; Safety Floor</h2>
+                    <p class="panel-sub">Holt-Winters burn projection for top at-risk essential medicines</p>
+                  </div>
+                  <div class="chart-legend">
+                    <span><i class="swatch crit"></i>Critical</span>
+                    <span><i class="swatch warn"></i>Warning</span>
+                    <span><i class="swatch ok"></i>Optimal</span>
+                  </div>
+                </div>
+                <div class="canvas-box">
+                  <canvas id="forecastCanvas" width="760" height="220" aria-label="14-day stock depletion chart"></canvas>
+                </div>
+              </section>
+
+              <!-- Inventory Table Card -->
+              <section class="panel">
+                <div class="panel-header">
+                  <div>
+                    <h2>Essential Drug Inventory &amp; Reorder Matrix</h2>
+                    <p class="panel-sub">Real-time runway bars, Z-score safety buffers &amp; 1-click emergency reallocation</p>
+                  </div>
+                  <button id="resetDataBtn" class="btn btn-ghost" type="button">Reset Baseline</button>
+                </div>
+
+                <form id="addMedForm" class="inline-form" aria-label="Update or add medicine stock">
+                  <input type="text" id="medName" placeholder="Drug name (e.g., Zinc Sulfate 20mg)" required />
+                  <input type="number" id="medStock" placeholder="Stock units" min="0" required />
+                  <input type="number" id="medDaily" placeholder="Daily burn" min="1" required />
+                  <select id="medCriticality" aria-label="Criticality tier">
+                    <option value="1.5">Tier 1: Life-Saving</option>
+                    <option value="1.2">Tier 2: Acute Essential</option>
+                    <option value="1.0">Tier 3: Routine Care</option>
+                  </select>
+                  <button type="submit" class="btn btn-dark">+ Log Stock</button>
+                </form>
+
+                <div class="table-container">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Medicine &amp; Cold-Chain</th>
+                        <th>Stock / Safety</th>
+                        <th>Adj. Burn</th>
+                        <th>Runway</th>
+                        <th>Status</th>
+                        <th>Decision Action</th>
+                      </tr>
+                    </thead>
+                    <tbody id="inventoryBody"></tbody>
+                  </table>
+                </div>
+              </section>
+            </div>
+
+            <!-- Right Column: AI Supply Co-Pilot -->
+            <aside class="panel copilot-panel" aria-labelledby="aiTitle">
+              <div class="copilot-header">
+                <div class="ai-badge">AI CO-PILOT</div>
+                <h2 id="aiTitle">Supply Triage Assistant</h2>
+                <p class="panel-sub">Ask clinical substitute protocols, outbreak stress-tests, or indent summaries.</p>
+              </div>
+
+              <div id="chatLog" class="chat-stream" role="log" aria-live="polite"></div>
+
+              <div class="prompt-pills">
+                <button type="button" class="pill-btn" data-prompt="Which medicines need emergency action today?">Emergency Triage</button>
+                <button type="button" class="pill-btn" data-prompt="Simulate outbreak surge impact">Outbreak Stress-Test</button>
+                <button type="button" class="pill-btn" data-prompt="Generate district restock order">Procurement Indent</button>
+                <button type="button" class="pill-btn" data-prompt="Check cold-chain and transit risks">Cold-Chain Audit</button>
+              </div>
+
+              <form id="chatForm" class="copilot-input">
+                <input type="text" id="chatInput" placeholder="Ask (e.g., 'What if Oxytocin runs out?')" required />
+                <button type="submit" class="btn btn-primary">Send</button>
+              </form>
+            </aside>
           </div>
         </div>
 
-        <form id="addMedForm" class="add-form" aria-label="Log or Update Medicine Stock">
-          <input type="text" id="medName" placeholder="Medicine (e.g., ORS Sachets)" required aria-label="Medicine Name" />
-          <input type="number" id="medStock" placeholder="Units" min="0" required aria-label="Current Stock Units" />
-          <input type="number" id="medDaily" placeholder="Daily Burn" min="1" required aria-label="Average Daily Consumption" />
-          <select id="medCriticality" aria-label="Clinical Criticality">
-            <option value="1.5">Life-Saving (Tier 1)</option>
-            <option value="1.2">Essential Acute (Tier 2)</option>
-            <option value="1.0">Routine Care (Tier 3)</option>
-          </select>
-          <button type="submit" class="btn primary">Save Stock</button>
-        </form>
-
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th scope="col">Medicine</th>
-                <th scope="col">Stock</th>
-                <th scope="col">Adj. Burn</th>
-                <th scope="col">Runway</th>
-                <th scope="col">Status</th>
-                <th scope="col">Action / Quick Fix</th>
-              </tr>
-            </thead>
-            <tbody id="inventoryBody"></tbody>
-          </table>
-        </div>
-      </section>
-
-      <!-- Context-Aware AI Decision Assistant -->
-      <aside class="card assistant-section" aria-labelledby="aiHeading">
-        <h2 id="aiHeading">Smart Supply Triage Assistant</h2>
-        <p class="helper-text">Context-aware reasoning for stockouts, outbreaks, substitutes &amp; transfers.</p>
-
-        <div id="chatLog" class="chat-log" role="log" aria-live="polite"></div>
-
-        <div class="quick-prompts">
-          <button type="button" class="chip" data-prompt="Which medicines need emergency action today?">Emergency Triage</button>
-          <button type="button" class="chip" data-prompt="Generate district restock order">District Order</button>
-          <button type="button" class="chip" data-prompt="Simulate outbreak surge impact">Outbreak What-If</button>
-          <button type="button" class="chip" data-prompt="Check cold-chain and transit risks">Cold-Chain Audit</button>
+        <!-- VIEW 2: DISTRICT NETWORK -->
+        <div id="networkView" class="view-section">
+          <section class="panel">
+            <div class="panel-header">
+              <div>
+                <h2>District Multi-Facility Stock Matrix &amp; Lateral Hubs</h2>
+                <p class="panel-sub">Live comparison across rural PHCs, Block CHCs, and Cold-Chain Depots</p>
+              </div>
+            </div>
+            <div id="hubCardsGrid" class="hub-cards-grid"></div>
+          </section>
         </div>
 
-        <form id="chatForm" class="chat-form">
-          <input type="text" id="chatInput" placeholder="Ask (e.g., 'What if Oxytocin runs out?')" required aria-label="Ask AI Assistant" />
-          <button type="submit" class="btn primary">Ask</button>
-        </form>
-      </aside>
+        <!-- VIEW 3: AUDIT & PROCUREMENT LOG -->
+        <div id="auditView" class="view-section">
+          <section class="panel">
+            <div class="panel-header">
+              <div>
+                <h2>Supply Chain Decision &amp; Transfer Audit Trail</h2>
+                <p class="panel-sub">Timestamped record of lateral pulls, scenario shifts, and procurement indents</p>
+              </div>
+              <button id="printReportBtn" class="btn btn-secondary" type="button" onclick="window.print()">Print Official Report</button>
+            </div>
+            <ul id="auditList" class="audit-list"></ul>
+          </section>
+        </div>
+      </main>
     </div>
-  </main>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script src="engine.js"></script>
   <script src="app.js"></script>
