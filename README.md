@@ -1,5 +1,9 @@
 ﻿# MedGuard AI - Last-Mile Essential Medicine Stockout Prevention
 
+## Live Demo
+**Deployed Application:** https://tasadduque2004.github.io/meedicare/
+
+
 ## 1. Chosen Vertical
 The Last-Mile Healthcare Crisis: Preventing Essential Medicine Stockouts Before They Happen
 
@@ -27,3 +31,4 @@ MedGuard AI shifts rural clinics from reactive crisis ordering to predictive, co
 - Lead Times: District warehouse dispatch takes 2 days in peri-urban zones and 5-6 days in monsoon/hilly terrains.
 - Safety Buffer: Tier-1 life-saving drugs require an additional 3-day safety buffer on top of transit lead time; Tier-2/3 drugs require 2 days.
 - Offline Reliability: Last-mile clinics face intermittent internet, so core predictive logic executes locally in the browser without external API latency.
+
