@@ -167,31 +167,31 @@ function drawChart(evaluated) {
   ctx.clearRect(0, 0, w, h);
 
   const isDark = document.body.classList.contains("dark-mode");
-  const gridCol = isDark ? "rgba(148,163,184,0.12)" : "rgba(100,116,139,0.14)";
+  const gridCol = isDark ? "rgba(45, 212, 191, 0.12)" : "rgba(100, 116, 139, 0.14)";
   const labelCol = isDark ? "#94a3b8" : "#64748b";
 
   const padL = 48, padR = 22, padT = 22, padB = 30;
   const plotW = w - padL - padR, plotH = h - padT - padB;
 
   // Critical Danger Floor Zone (Bottom 20%)
-  ctx.fillStyle = isDark ? "rgba(220, 38, 38, 0.14)" : "rgba(254, 226, 226, 0.55)";
+  ctx.fillStyle = isDark ? "rgba(239, 68, 68, 0.14)" : "rgba(254, 226, 226, 0.55)";
   ctx.fillRect(padL, padT + plotH * 0.8, plotW, plotH * 0.2);
 
   // Dashed Danger Threshold Line
   ctx.save();
   ctx.strokeStyle = "#ef4444";
   ctx.setLineDash([5, 5]);
-  ctx.lineWidth = 1.2;
+  ctx.lineWidth = 1.3;
   ctx.beginPath();
   ctx.moveTo(padL, padT + plotH * 0.8);
   ctx.lineTo(w - padR, padT + plotH * 0.8);
   ctx.stroke();
-  ctx.fillStyle = "#ef4444";
+  ctx.fillStyle = "#f87171";
   ctx.font = "700 10px Inter, sans-serif";
-  ctx.fillText("CRITICAL SAFETY FLOOR (20%)", padL + 8, padT + plotH * 0.8 - 5);
+  ctx.fillText("CRITICAL SAFETY FLOOR (20%)", padL + 8, padT + plotH * 0.8 - 6);
   ctx.restore();
 
-  // Grid & Y-Axis
+  // Precision Grid & Y-Axis
   ctx.strokeStyle = gridCol;
   ctx.lineWidth = 1;
   for (let i = 0; i <= 4; i++) {
@@ -215,35 +215,33 @@ function drawChart(evaluated) {
 
   const topItems = [...evaluated].sort((a, b) => a.daysLeft - b.daysLeft).slice(0, 4);
 
-  // Render Interactive Legend Pills
   const legendBar = document.getElementById("chartLegendBar");
   if (legendBar) {
     legendBar.innerHTML = topItems
       .map((item) => {
-        const col = item.status === "critical" ? "#dc2626" : item.status === "warning" ? "#d97706" : "#059669";
+        const col = item.status === "critical" ? "#ef4444" : item.status === "warning" ? "#f59e0b" : "#2dd4bf";
         const isActive = isolatedMedId === item.id;
         return `<button type="button" class="legend-pill ${isActive ? "active-curve" : ""}" data-isolate-id="${item.id}">
-          <span class="legend-dot" style="background:${col};"></span>${sanitizeText(item.name.split(" ")[0])} (${item.daysLeft}d)
+          <span class="legend-dot" style="background:${col};box-shadow:0 0 6px ${col};"></span>${sanitizeText(item.name.split(" ")[0])} (${item.daysLeft}d)
         </button>`;
       })
       .join("");
   }
 
-  // Draw Smooth Curves + Translucent Area Under Curve
+  // Draw Glowing Curves + Translucent Area Fills
   topItems.forEach((item) => {
     if (isolatedMedId && isolatedMedId !== item.id) return;
     const maxVal = Math.max(1, item.trajectory[0]);
-    const color = item.status === "critical" ? "#dc2626" : item.status === "warning" ? "#d97706" : "#059669";
-    const fillRgb = item.status === "critical" ? "220,38,38" : item.status === "warning" ? "217,119,6" : "5,150,105";
+    const color = item.status === "critical" ? "#ef4444" : item.status === "warning" ? "#f59e0b" : "#2dd4bf";
+    const fillRgb = item.status === "critical" ? "239,68,68" : item.status === "warning" ? "245,158,11" : "45,212,191";
 
     const pts = item.trajectory.map((val, day) => ({
       x: padL + (plotW / 14) * day,
       y: padT + plotH - (val / maxVal) * plotH
     }));
 
-    // Soft Gradient Area
     const grad = ctx.createLinearGradient(0, padT, 0, padT + plotH);
-    grad.addColorStop(0, `rgba(${fillRgb}, 0.22)`);
+    grad.addColorStop(0, `rgba(${fillRgb}, ${isDark ? 0.28 : 0.2})`);
     grad.addColorStop(1, `rgba(${fillRgb}, 0.0)`);
 
     ctx.beginPath();
@@ -254,31 +252,34 @@ function drawChart(evaluated) {
     ctx.fillStyle = grad;
     ctx.fill();
 
-    // Crisp Line
+    ctx.save();
+    if (isDark) {
+      ctx.shadowColor = color;
+      ctx.shadowBlur = 10;
+    }
     ctx.strokeStyle = color;
-    ctx.lineWidth = isolatedMedId === item.id ? 3.5 : 2.6;
+    ctx.lineWidth = isolatedMedId === item.id ? 3.6 : 2.8;
     ctx.beginPath();
     pts.forEach((p, idx) => (idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
     ctx.stroke();
+    ctx.restore();
 
-    // Hover Crosshair Highlight Point
     if (hoverDayIndex !== null && pts[hoverDayIndex]) {
       const hp = pts[hoverDayIndex];
       ctx.fillStyle = color;
       ctx.beginPath();
-      ctx.arc(hp.x, hp.y, 5, 0, Math.PI * 2);
+      ctx.arc(hp.x, hp.y, 5.5, 0, Math.PI * 2);
       ctx.fill();
-      ctx.strokeStyle = "#ffffff";
+      ctx.strokeStyle = "#060e15";
       ctx.lineWidth = 2;
       ctx.stroke();
     }
   });
 
-  // Vertical Tracking Line on Hover
   if (hoverDayIndex !== null) {
     const hx = padL + (plotW / 14) * hoverDayIndex;
     ctx.save();
-    ctx.strokeStyle = isDark ? "rgba(255,255,255,0.35)" : "rgba(15,23,42,0.3)";
+    ctx.strokeStyle = isDark ? "rgba(45, 212, 191, 0.45)" : "rgba(15, 23, 42, 0.3)";
     ctx.setLineDash([4, 4]);
     ctx.lineWidth = 1.2;
     ctx.beginPath();
@@ -747,5 +748,6 @@ if (customLoginForm) {
     completeDemoLogin(name, role, "PHC-Rampur");
   });
 }
+
 
 

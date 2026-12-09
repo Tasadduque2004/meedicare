@@ -523,3 +523,26 @@ tr.med-row:hover { background: rgba(45, 212, 191, 0.06); }
   .visual-row, .dashboard-grid { grid-template-columns: 1fr; }
   .inline-form { grid-template-columns: 1fr; }
 }
+
+/* Inner Command Center Dark-Teal Glass Polish */
+body.dark-mode .topbar {
+  background: rgba(8, 17, 26, 0.88);
+  border-bottom: 1px solid rgba(45, 212, 191, 0.16);
+}
+body.dark-mode .panel,
+body.dark-mode .kpi-card {
+  background: linear-gradient(165deg, rgba(14, 28, 40, 0.88) 0%, rgba(9, 19, 29, 0.92) 100%);
+  border: 1px solid rgba(45, 212, 191, 0.2);
+}
+body.dark-mode .panel:hover,
+body.dark-mode .kpi-card:hover {
+  border-color: rgba(45, 212, 191, 0.42);
+}
+body.dark-mode th {
+  background: rgba(15, 31, 45, 0.95);
+  color: #2dd4bf;
+}
+body.dark-mode .chat-stream {
+  background: rgba(6, 14, 21, 0.78);
+  border-color: rgba(45, 212, 191, 0.18);
+}
