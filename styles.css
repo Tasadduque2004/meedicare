@@ -397,3 +397,23 @@ tr.med-row:hover { background: rgba(20, 184, 166, 0.06); }
   .visual-row, .dashboard-grid { grid-template-columns: 1fr; }
   .inline-form { grid-template-columns: 1fr; }
 }
+
+/* Live Outbreak Surge Slider & Interactive Chart Legend */
+.surge-control {
+  display: flex; align-items: center; gap: 0.5rem;
+  background: var(--surface-alt); border: 1px solid var(--border);
+  padding: 0.35rem 0.7rem; border-radius: 8px; font-size: 0.78rem;
+}
+.surge-control input[type="range"] { width: 90px; accent-color: #0d9488; cursor: pointer; padding: 0; border: none; }
+.chart-legend-interactive { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.legend-pill {
+  border: 1px solid var(--border); background: var(--surface-alt); color: var(--text);
+  padding: 0.2rem 0.55rem; border-radius: 999px; font-size: 0.72rem; font-weight: 600;
+  cursor: pointer; display: inline-flex; align-items: center; gap: 0.35rem; transition: 0.15s;
+}
+.legend-pill.active-curve { outline: 2px solid var(--primary); background: var(--surface-solid); }
+.legend-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+.btn-quick-add {
+  background: var(--ok-bg); color: var(--ok); border: 1px solid rgba(5, 150, 105, 0.3);
+  padding: 0.28rem 0.55rem; font-size: 0.72rem; margin-left: 0.3rem;
+}

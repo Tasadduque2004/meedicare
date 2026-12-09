@@ -1,4 +1,4 @@
-﻿const STORAGE_KEY = "medguard_enterprise_v8";
+﻿const STORAGE_KEY = "medguard_enterprise_v18";
 
 const DEFAULT_FACILITIES = {
   "PHC-Rampur": [
@@ -27,6 +27,8 @@ let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || {
 
 let lastEvaluated = [];
 let activeStatusFilter = "all";
+let isolatedMedId = null;
+let hoverDayIndex = null;
 
 function saveState() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -46,6 +48,16 @@ function logAudit(entry) {
   state.audit = state.audit.slice(0, 25);
   saveState();
   renderAudit();
+}
+
+function triggerCorridorPulse() {
+  const pulse = document.getElementById("dispatchPulse");
+  const anim = document.getElementById("dispatchAnim");
+  if (pulse && anim && typeof anim.beginElement === "function") {
+    pulse.setAttribute("opacity", "1");
+    anim.beginElement();
+    setTimeout(() => pulse.setAttribute("opacity", "0"), 2800);
+  }
 }
 
 function appendMessage(text, sender, includeResolveBtn = false) {
@@ -85,18 +97,25 @@ function switchFacility(facId) {
   if (!sel || !state.facilities[facId]) return;
   sel.value = facId;
   activeStatusFilter = "all";
+  isolatedMedId = null;
   renderAll();
   logAudit(`Switched active facility to ${facId}.`);
   showToast(`Viewing ${facId}`);
 }
 
+function getCurrentSurge() {
+  const s = document.getElementById("surgeSlider");
+  return s ? Number(s.value) : 0;
+}
+
 function autoResolveAll() {
   const clinic = document.getElementById("clinicSelect").value;
   const ctxKey = document.getElementById("regionSelect").value;
+  const surge = getCurrentSurge();
   let fixedCount = 0;
 
   state.facilities[clinic].forEach((item) => {
-    const evalItem = evaluateMedicine(item, ctxKey);
+    const evalItem = evaluateMedicine(item, ctxKey, surge);
     if (evalItem.status !== "optimal") {
       item.stock += Math.ceil(evalItem.adjustedDaily * 9);
       fixedCount++;
@@ -106,6 +125,7 @@ function autoResolveAll() {
   activeStatusFilter = "all";
   saveState();
   renderAll();
+  triggerCorridorPulse();
 
   if (fixedCount > 0) {
     const msg = `AI Optimizer balanced ${fixedCount} at-risk drugs at ${clinic} via CHC & Cold-Chain Depot transfers.`;
@@ -118,23 +138,25 @@ function autoResolveAll() {
   }
 }
 
-function pullLateralStock(id) {
+function pullLateralStock(id, unitsMultiplier = 6) {
   const clinic = document.getElementById("clinicSelect").value;
   const ctxKey = document.getElementById("regionSelect").value;
+  const surge = getCurrentSurge();
   const list = state.facilities[clinic];
   const item = list.find((m) => m.id === Number(id));
   if (!item) return;
 
-  const evalItem = evaluateMedicine(item, ctxKey);
-  const qty = Math.ceil(evalItem.adjustedDaily * 6);
+  const evalItem = evaluateMedicine(item, ctxKey, surge);
+  const qty = Math.max(50, Math.ceil(evalItem.adjustedDaily * unitsMultiplier));
   item.stock += qty;
   saveState();
   renderAll();
+  triggerCorridorPulse();
 
   const msg = `Dispatched +${qty} units of ${item.name} to ${clinic} via CHC lateral pull.`;
   logAudit(msg);
   showToast(msg);
-  appendMessage(`${msg} Updated runway: ${evaluateMedicine(item, ctxKey).daysLeft} days.`, "ai");
+  appendMessage(`${msg} Updated runway: ${evaluateMedicine(item, ctxKey, surge).daysLeft} days.`, "ai");
 }
 
 function drawChart(evaluated) {
@@ -145,15 +167,31 @@ function drawChart(evaluated) {
   ctx.clearRect(0, 0, w, h);
 
   const isDark = document.body.classList.contains("dark-mode");
-  const gridCol = isDark ? "#1f2937" : "#e2e8f0";
-  const labelCol = isDark ? "#9ca3af" : "#64748b";
+  const gridCol = isDark ? "rgba(148,163,184,0.12)" : "rgba(100,116,139,0.14)";
+  const labelCol = isDark ? "#94a3b8" : "#64748b";
 
-  const padL = 44, padR = 20, padT = 24, padB = 28;
+  const padL = 48, padR = 22, padT = 22, padB = 30;
   const plotW = w - padL - padR, plotH = h - padT - padB;
 
-  ctx.fillStyle = isDark ? "rgba(220, 38, 38, 0.14)" : "rgba(254, 226, 226, 0.45)";
+  // Critical Danger Floor Zone (Bottom 20%)
+  ctx.fillStyle = isDark ? "rgba(220, 38, 38, 0.14)" : "rgba(254, 226, 226, 0.55)";
   ctx.fillRect(padL, padT + plotH * 0.8, plotW, plotH * 0.2);
 
+  // Dashed Danger Threshold Line
+  ctx.save();
+  ctx.strokeStyle = "#ef4444";
+  ctx.setLineDash([5, 5]);
+  ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  ctx.moveTo(padL, padT + plotH * 0.8);
+  ctx.lineTo(w - padR, padT + plotH * 0.8);
+  ctx.stroke();
+  ctx.fillStyle = "#ef4444";
+  ctx.font = "700 10px Inter, sans-serif";
+  ctx.fillText("CRITICAL SAFETY FLOOR (20%)", padL + 8, padT + plotH * 0.8 - 5);
+  ctx.restore();
+
+  // Grid & Y-Axis
   ctx.strokeStyle = gridCol;
   ctx.lineWidth = 1;
   for (let i = 0; i <= 4; i++) {
@@ -163,45 +201,102 @@ function drawChart(evaluated) {
     ctx.lineTo(w - padR, y);
     ctx.stroke();
     ctx.fillStyle = labelCol;
-    ctx.font = "11px system-ui";
+    ctx.font = "500 11px JetBrains Mono, monospace";
     ctx.fillText(`${100 - i * 25}%`, 6, y + 4);
   }
 
+  // X-Axis Days
   for (let d = 0; d <= 14; d += 2) {
     const x = padL + (plotW / 14) * d;
     ctx.fillStyle = labelCol;
-    ctx.font = "11px system-ui";
-    ctx.fillText(`Day ${d}`, x - 14, h - 8);
+    ctx.font = "500 11px JetBrains Mono, monospace";
+    ctx.fillText(`D${d}`, x - 8, h - 8);
   }
 
   const topItems = [...evaluated].sort((a, b) => a.daysLeft - b.daysLeft).slice(0, 4);
-  topItems.forEach((item, idx) => {
+
+  // Render Interactive Legend Pills
+  const legendBar = document.getElementById("chartLegendBar");
+  if (legendBar) {
+    legendBar.innerHTML = topItems
+      .map((item) => {
+        const col = item.status === "critical" ? "#dc2626" : item.status === "warning" ? "#d97706" : "#059669";
+        const isActive = isolatedMedId === item.id;
+        return `<button type="button" class="legend-pill ${isActive ? "active-curve" : ""}" data-isolate-id="${item.id}">
+          <span class="legend-dot" style="background:${col};"></span>${sanitizeText(item.name.split(" ")[0])} (${item.daysLeft}d)
+        </button>`;
+      })
+      .join("");
+  }
+
+  // Draw Smooth Curves + Translucent Area Under Curve
+  topItems.forEach((item) => {
+    if (isolatedMedId && isolatedMedId !== item.id) return;
     const maxVal = Math.max(1, item.trajectory[0]);
     const color = item.status === "critical" ? "#dc2626" : item.status === "warning" ? "#d97706" : "#059669";
-    ctx.strokeStyle = color;
-    ctx.lineWidth = 2.6;
+    const fillRgb = item.status === "critical" ? "220,38,38" : item.status === "warning" ? "217,119,6" : "5,150,105";
+
+    const pts = item.trajectory.map((val, day) => ({
+      x: padL + (plotW / 14) * day,
+      y: padT + plotH - (val / maxVal) * plotH
+    }));
+
+    // Soft Gradient Area
+    const grad = ctx.createLinearGradient(0, padT, 0, padT + plotH);
+    grad.addColorStop(0, `rgba(${fillRgb}, 0.22)`);
+    grad.addColorStop(1, `rgba(${fillRgb}, 0.0)`);
+
     ctx.beginPath();
-    item.trajectory.forEach((val, day) => {
-      const x = padL + (plotW / 14) * day;
-      const y = padT + plotH - (val / maxVal) * plotH;
-      if (day === 0) ctx.moveTo(x, y);
-      else ctx.lineTo(x, y);
-    });
+    ctx.moveTo(pts[0].x, padT + plotH);
+    pts.forEach((p) => ctx.lineTo(p.x, p.y));
+    ctx.lineTo(pts[pts.length - 1].x, padT + plotH);
+    ctx.closePath();
+    ctx.fillStyle = grad;
+    ctx.fill();
+
+    // Crisp Line
+    ctx.strokeStyle = color;
+    ctx.lineWidth = isolatedMedId === item.id ? 3.5 : 2.6;
+    ctx.beginPath();
+    pts.forEach((p, idx) => (idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
     ctx.stroke();
 
-    ctx.fillStyle = color;
-    ctx.font = "600 11px system-ui";
-    ctx.fillText(`● ${item.name.split(" ")[0]} (${item.daysLeft}d)`, padL + 10 + idx * 145, 14);
+    // Hover Crosshair Highlight Point
+    if (hoverDayIndex !== null && pts[hoverDayIndex]) {
+      const hp = pts[hoverDayIndex];
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.arc(hp.x, hp.y, 5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
   });
+
+  // Vertical Tracking Line on Hover
+  if (hoverDayIndex !== null) {
+    const hx = padL + (plotW / 14) * hoverDayIndex;
+    ctx.save();
+    ctx.strokeStyle = isDark ? "rgba(255,255,255,0.35)" : "rgba(15,23,42,0.3)";
+    ctx.setLineDash([4, 4]);
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(hx, padT);
+    ctx.lineTo(hx, padT + plotH);
+    ctx.stroke();
+    ctx.restore();
+  }
 }
 
 function renderNetwork() {
   const grid = document.getElementById("hubCardsGrid");
   if (!grid) return;
   const ctxKey = document.getElementById("regionSelect").value;
+  const surge = getCurrentSurge();
   grid.innerHTML = Object.entries(state.facilities)
     .map(([facName, meds]) => {
-      const evals = meds.map((m) => evaluateMedicine(m, ctxKey));
+      const evals = meds.map((m) => evaluateMedicine(m, ctxKey, surge));
       const crits = evals.filter((e) => e.status === "critical").length;
       return `
       <div class="hub-card clickable" data-open-facility="${sanitizeText(facName)}" role="button" tabindex="0">
@@ -226,9 +321,10 @@ function renderAudit() {
 function renderAll() {
   const clinic = document.getElementById("clinicSelect").value;
   const ctxKey = document.getElementById("regionSelect").value;
+  const surge = getCurrentSurge();
   const profile = CONTEXT_PROFILES[ctxKey];
   const list = state.facilities[clinic] || [];
-  const evaluated = list.map((m) => evaluateMedicine(m, ctxKey));
+  const evaluated = list.map((m) => evaluateMedicine(m, ctxKey, surge));
   lastEvaluated = evaluated;
 
   const critNum = evaluated.filter((i) => i.status === "critical").length;
@@ -236,14 +332,13 @@ function renderAll() {
   const optNum = evaluated.filter((i) => i.status === "optimal").length;
   const resScore = calculateResilienceScore(evaluated);
 
-  document.getElementById("contextBadge").textContent = `${clinic} • ${profile.label}`;
+  document.getElementById("contextBadge").textContent = `${clinic} • ${profile.label}${surge > 0 ? ` (+${surge}% Surge)` : ""}`;
   document.getElementById("criticalCount").textContent = critNum;
   document.getElementById("warningCount").textContent = warnNum;
   document.getElementById("optimalCount").textContent = optNum;
   document.getElementById("resilienceScore").textContent = `${resScore}%`;
   document.getElementById("resilienceBar").style.width = `${resScore}%`;
 
-  // Highlight active KPI filter card
   document.querySelectorAll(".kpi-card[data-filter]").forEach((card) => {
     card.classList.toggle("active-filter", card.getAttribute("data-filter") === activeStatusFilter && activeStatusFilter !== "all");
   });
@@ -264,9 +359,7 @@ function renderAll() {
       : `NOMINAL at ${clinic}: All supply routes green within ${profile.leadTimeDays}-day lead window.`;
   }
 
-  const visibleRows = activeStatusFilter === "all"
-    ? evaluated
-    : evaluated.filter((m) => m.status === activeStatusFilter);
+  const visibleRows = activeStatusFilter === "all" ? evaluated : evaluated.filter((m) => m.status === activeStatusFilter);
 
   const inventoryBody = document.getElementById("inventoryBody");
   inventoryBody.innerHTML = visibleRows.length
@@ -277,9 +370,9 @@ function renderAll() {
           return `
           <tr class="med-row" data-inspect-med="${sanitizeText(m.name)}" title="Click row for AI clinical & substitute briefing">
             <td><strong>${sanitizeText(m.name)}</strong>${m.coldChain ? " ❄️" : ""}</td>
-            <td><strong>${m.stock}</strong> <span style="color:var(--muted);font-size:0.75rem;">(ROP ${Math.ceil(m.adjustedDaily * m.reorderPointDays)})</span></td>
-            <td>${m.adjustedDaily}/d</td>
-            <td>
+            <td class="mono"><strong>${m.stock}</strong> <span style="color:var(--muted);font-size:0.75rem;">(ROP ${Math.ceil(m.adjustedDaily * m.reorderPointDays)})</span></td>
+            <td class="mono">${m.adjustedDaily}/d</td>
+            <td class="mono">
               <strong>${m.daysLeft}d</strong>
               <div class="runway-bar"><div class="runway-fill" style="width:${pct}%;background:${fillCol};"></div></div>
             </td>
@@ -288,8 +381,9 @@ function renderAll() {
               ${
                 m.status === "critical"
                   ? `<button type="button" class="btn btn-pull" data-pull-id="${m.id}">Pull CHC Stock</button>`
-                  : `<span style="color:var(--muted);font-size:0.8rem;">${sanitizeText(m.action)}</span>`
+                  : `<span style="color:var(--muted);font-size:0.78rem;">${sanitizeText(m.action)}</span>`
               }
+              <button type="button" class="btn btn-quick-add" data-quick-add="${m.id}" title="Quick +50 units restock">+50u</button>
             </td>
           </tr>
         `;
@@ -302,8 +396,53 @@ function renderAll() {
   renderAudit();
 }
 
-// Unified Global Click Handler for Every Interactive Element
+function openCommandCenter() {
+  const landing = document.getElementById("landingScreen");
+  const app = document.getElementById("appScreen");
+  if (landing && app) {
+    landing.classList.add("hidden-screen");
+    app.classList.remove("hidden-screen");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    renderAll();
+    showToast("Command Center Active — Monitoring PHC Rampur");
+  }
+}
+
+function openLandingScreen() {
+  const landing = document.getElementById("landingScreen");
+  const app = document.getElementById("appScreen");
+  if (landing && app) {
+    app.classList.add("hidden-screen");
+    landing.classList.remove("hidden-screen");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+}
+
+// Unified Global Click Handler
 document.addEventListener("click", (e) => {
+  if (e.target.closest(".launch-app-btn")) {
+    openCommandCenter();
+    return;
+  }
+  if (e.target.closest("#backToLandingBtn")) {
+    openLandingScreen();
+    return;
+  }
+  if (e.target.closest("#landingThemeBtn") || e.target.closest("#themeToggleBtn")) {
+    document.body.classList.toggle("dark-mode");
+    drawChart(lastEvaluated);
+    showToast(document.body.classList.contains("dark-mode") ? "Dark Command Mode ON" : "Light Mode ON");
+    return;
+  }
+
+  const isoBtn = e.target.closest("[data-isolate-id]");
+  if (isoBtn) {
+    const id = Number(isoBtn.getAttribute("data-isolate-id"));
+    isolatedMedId = isolatedMedId === id ? null : id;
+    drawChart(lastEvaluated);
+    return;
+  }
+
   const navBtn = e.target.closest(".nav-item");
   if (navBtn) {
     switchView(navBtn.getAttribute("data-view"), navBtn.textContent.trim());
@@ -341,7 +480,22 @@ document.addEventListener("click", (e) => {
   const pullBtn = e.target.closest("[data-pull-id]");
   if (pullBtn) {
     e.stopPropagation();
-    pullLateralStock(pullBtn.getAttribute("data-pull-id"));
+    pullLateralStock(pullBtn.getAttribute("data-pull-id"), 6);
+    return;
+  }
+
+  const quickBtn = e.target.closest("[data-quick-add]");
+  if (quickBtn) {
+    e.stopPropagation();
+    const clinic = document.getElementById("clinicSelect").value;
+    const item = state.facilities[clinic].find((m) => m.id === Number(quickBtn.getAttribute("data-quick-add")));
+    if (item) {
+      item.stock += 50;
+      saveState();
+      renderAll();
+      logAudit(`Added +50 units to ${item.name} at ${clinic}.`);
+      showToast(`+50 units added to ${item.name}`);
+    }
     return;
   }
 
@@ -349,7 +503,7 @@ document.addEventListener("click", (e) => {
   if (medRow) {
     const medName = medRow.getAttribute("data-inspect-med");
     const ctxKey = document.getElementById("regionSelect").value;
-    const evaluated = state.facilities[document.getElementById("clinicSelect").value].map((i) => evaluateMedicine(i, ctxKey));
+    const evaluated = state.facilities[document.getElementById("clinicSelect").value].map((i) => evaluateMedicine(i, ctxKey, getCurrentSurge()));
     appendMessage(`Inspect ${medName}`, "user");
     appendMessage(generateAssistantReply(medName, evaluated, ctxKey), "ai");
     return;
@@ -360,7 +514,7 @@ document.addEventListener("click", (e) => {
     const prompt = pillBtn.getAttribute("data-prompt");
     appendMessage(prompt, "user");
     const ctxKey = document.getElementById("regionSelect").value;
-    const evaluated = state.facilities[document.getElementById("clinicSelect").value].map((i) => evaluateMedicine(i, ctxKey));
+    const evaluated = state.facilities[document.getElementById("clinicSelect").value].map((i) => evaluateMedicine(i, ctxKey, getCurrentSurge()));
     appendMessage(generateAssistantReply(prompt, evaluated, ctxKey), "ai", evaluated.some((m) => m.status === "critical"));
     return;
   }
@@ -370,18 +524,12 @@ document.addEventListener("click", (e) => {
     return;
   }
 
-  if (e.target.closest("#themeToggleBtn")) {
-    document.body.classList.toggle("dark-mode");
-    drawChart(lastEvaluated);
-    showToast(document.body.classList.contains("dark-mode") ? "Dark Command Mode ON" : "Light Mode ON");
-    return;
-  }
-
   if (e.target.closest("#simulateDayBtn")) {
     const clinic = document.getElementById("clinicSelect").value;
     const ctxKey = document.getElementById("regionSelect").value;
+    const surge = getCurrentSurge();
     state.facilities[clinic] = state.facilities[clinic].map((item) => {
-      const evalItem = evaluateMedicine(item, ctxKey);
+      const evalItem = evaluateMedicine(item, ctxKey, surge);
       return { ...item, stock: Math.max(0, Math.round(item.stock - evalItem.adjustedDaily)) };
     });
     saveState();
@@ -394,7 +542,7 @@ document.addEventListener("click", (e) => {
   if (e.target.closest("#exportOrderBtn")) {
     const clinic = document.getElementById("clinicSelect").value;
     const ctxKey = document.getElementById("regionSelect").value;
-    const evaluated = state.facilities[clinic].map((i) => evaluateMedicine(i, ctxKey)).filter((m) => m.status !== "optimal");
+    const evaluated = state.facilities[clinic].map((i) => evaluateMedicine(i, ctxKey, getCurrentSurge())).filter((m) => m.status !== "optimal");
     const rows = [
       ["Facility", "Medicine", "Current Stock", "Adjusted Burn", "Days Left", "Status", "Order Qty", "Est Cost (INR)"],
       ...evaluated.map((m) => [clinic, m.name, m.stock, m.adjustedDaily, m.daysLeft, m.status.toUpperCase(), m.recommendedOrderQty, m.estOrderCost])
@@ -412,6 +560,9 @@ document.addEventListener("click", (e) => {
   if (e.target.closest("#resetDataBtn")) {
     state.facilities = structuredClone(DEFAULT_FACILITIES);
     activeStatusFilter = "all";
+    isolatedMedId = null;
+    const s = document.getElementById("surgeSlider");
+    if (s) { s.value = 0; document.getElementById("surgeValue").textContent = "+0%"; }
     saveState();
     renderAll();
     logAudit("Reset all facility inventories to baseline levels.");
@@ -419,14 +570,20 @@ document.addEventListener("click", (e) => {
   }
 });
 
-document.getElementById("clinicSelect").addEventListener("change", (e) => {
-  switchFacility(e.target.value);
-});
+// Live Outbreak Surge Slider Listener
+const surgeSlider = document.getElementById("surgeSlider");
+if (surgeSlider) {
+  surgeSlider.addEventListener("input", (e) => {
+    document.getElementById("surgeValue").textContent = `+${e.target.value}%`;
+    renderAll();
+  });
+}
 
+document.getElementById("clinicSelect").addEventListener("change", (e) => switchFacility(e.target.value));
 document.getElementById("regionSelect").addEventListener("change", (e) => {
   renderAll();
   const ctxKey = e.target.value;
-  const evaluated = state.facilities[document.getElementById("clinicSelect").value].map((i) => evaluateMedicine(i, ctxKey));
+  const evaluated = state.facilities[document.getElementById("clinicSelect").value].map((i) => evaluateMedicine(i, ctxKey, getCurrentSurge()));
   logAudit(`Applied supply scenario: ${CONTEXT_PROFILES[ctxKey].label}.`);
   appendMessage(generateAssistantReply("triage", evaluated, ctxKey), "ai", evaluated.some((m) => m.status === "critical"));
 });
@@ -464,10 +621,11 @@ document.getElementById("chatForm").addEventListener("submit", (e) => {
   appendMessage(query, "user");
   input.value = "";
   const ctxKey = document.getElementById("regionSelect").value;
-  const evaluated = state.facilities[document.getElementById("clinicSelect").value].map((i) => evaluateMedicine(i, ctxKey));
+  const evaluated = state.facilities[document.getElementById("clinicSelect").value].map((i) => evaluateMedicine(i, ctxKey, getCurrentSurge()));
   appendMessage(generateAssistantReply(query, evaluated, ctxKey), "ai", evaluated.some((m) => m.status === "critical"));
 });
 
+// Graph Crosshair & Interactive Hover Tooltip
 const canvasEl = document.getElementById("forecastCanvas");
 const tooltipEl = document.getElementById("chartTooltip");
 if (canvasEl && tooltipEl) {
@@ -475,22 +633,25 @@ if (canvasEl && tooltipEl) {
     if (!lastEvaluated.length) return;
     const rect = canvasEl.getBoundingClientRect();
     const relX = (e.clientX - rect.left) / rect.width;
-    const day = Math.min(14, Math.max(0, Math.round(((relX * canvasEl.width - 44) / (canvasEl.width - 64)) * 14)));
+    const day = Math.min(14, Math.max(0, Math.round(((relX * canvasEl.width - 48) / (canvasEl.width - 70)) * 14)));
+    hoverDayIndex = day;
+    drawChart(lastEvaluated);
+
     const topItems = [...lastEvaluated].sort((a, b) => a.daysLeft - b.daysLeft).slice(0, 4);
-    const lines = [`Day ${day} Projected Stock:`].concat(
+    const lines = [`Day ${day} Forecast:`].concat(
       topItems.map((m) => `• ${m.name.split(" ")[0]}: ${m.trajectory[day]} units`)
     );
     tooltipEl.textContent = lines.join("\n");
     tooltipEl.style.display = "block";
   });
   canvasEl.addEventListener("mouseleave", () => {
+    hoverDayIndex = null;
     tooltipEl.style.display = "none";
+    drawChart(lastEvaluated);
   });
 }
 
-renderAll();
-appendMessage("MedGuard AI Co-Pilot ready. Click any KPI card, map node, or medicine row to inspect live supply intelligence.", "ai", true);
-// Live Search & Keyboard Accessibility Shortcuts
+// Live Search & Keyboard Shortcuts
 const searchBox = document.getElementById("searchInput");
 if (searchBox) {
   searchBox.addEventListener("input", (e) => {
@@ -515,40 +676,5 @@ document.addEventListener("keydown", (e) => {
   }
 });
 
-// Landing Screen <-> Command Center Screen Transition
-function openCommandCenter() {
-  const landing = document.getElementById("landingScreen");
-  const app = document.getElementById("appScreen");
-  if (landing && app) {
-    landing.classList.add("hidden-screen");
-    app.classList.remove("hidden-screen");
-    window.scrollTo({ top: 0, behavior: "smooth" });
-    renderAll();
-    showToast("Command Center Active — Monitoring PHC Rampur");
-  }
-}
-
-function openLandingScreen() {
-  const landing = document.getElementById("landingScreen");
-  const app = document.getElementById("appScreen");
-  if (landing && app) {
-    app.classList.add("hidden-screen");
-    landing.classList.remove("hidden-screen");
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }
-}
-
-document.addEventListener("click", (e) => {
-  if (e.target.closest(".launch-app-btn")) {
-    openCommandCenter();
-  } else if (e.target.closest("#backToLandingBtn")) {
-    openLandingScreen();
-  }
-});
-const landingThemeBtn = document.getElementById("landingThemeBtn");
-if (landingThemeBtn) {
-  landingThemeBtn.addEventListener("click", () => {
-    document.body.classList.toggle("dark-mode");
-    drawChart(lastEvaluated);
-  });
-}
+renderAll();
+appendMessage("MedGuard AI Co-Pilot ready. Drag the top 'Outbreak Surge' slider or click any graph legend pill to isolate depletion curves.", "ai", true);
