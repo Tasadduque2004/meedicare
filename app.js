@@ -490,3 +490,27 @@ if (canvasEl && tooltipEl) {
 
 renderAll();
 appendMessage("MedGuard AI Co-Pilot ready. Click any KPI card, map node, or medicine row to inspect live supply intelligence.", "ai", true);
+// Live Search & Keyboard Accessibility Shortcuts
+const searchBox = document.getElementById("searchInput");
+if (searchBox) {
+  searchBox.addEventListener("input", (e) => {
+    const term = e.target.value.toLowerCase().trim();
+    document.querySelectorAll("#inventoryBody tr.med-row").forEach((row) => {
+      row.style.display = row.textContent.toLowerCase().includes(term) ? "" : "none";
+    });
+  });
+}
+
+document.addEventListener("keydown", (e) => {
+  if (["INPUT", "SELECT", "TEXTAREA"].includes(document.activeElement.tagName)) return;
+  if (e.key === "/") {
+    e.preventDefault();
+    if (searchBox) searchBox.focus();
+  } else if (e.key === "1") {
+    switchView("dashboardView", "Command Dashboard");
+  } else if (e.key === "2") {
+    switchView("networkView", "District Hub Network");
+  } else if (e.key === "3") {
+    switchView("auditView", "Procurement & Audit Log");
+  }
+});

@@ -3,13 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="MedGuard AI — Predictive Last-Mile Essential Medicine Stockout Prevention & District Supply Command Center" />
   <title>MedGuard AI — District Healthcare Supply Command Center</title>
-  <link rel="stylesheet" href="styles.css?v=8" />
+  <link rel="stylesheet" href="styles.css?v=9" />
 </head>
 <body>
+  <a href="#mainContent" class="skip-link">Skip to main dashboard</a>
+
   <div class="app-shell">
     <!-- Left Navigation Sidebar -->
-    <aside class="sidebar" aria-label="Primary Navigation">
+    <aside class="sidebar" role="navigation" aria-label="Primary Navigation">
       <div class="sidebar-brand">
         <div class="brand-icon" aria-hidden="true">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
@@ -23,35 +26,38 @@
       </div>
 
       <div class="sidebar-section">
-        <span class="nav-label">ACTIVE FACILITY</span>
-        <select id="clinicSelect" class="sidebar-select" aria-label="Select Health Facility">
+        <label for="clinicSelect" class="nav-label">ACTIVE FACILITY</label>
+        <select id="clinicSelect" class="sidebar-select">
           <option value="PHC-Rampur">PHC Rampur (Rural Block)</option>
           <option value="CHC-Block-HQ">CHC Block HQ (Regional Hub)</option>
           <option value="District-Depot">District Cold-Chain Depot</option>
         </select>
       </div>
 
-      <nav class="sidebar-nav">
-        <button type="button" class="nav-item active" data-view="dashboardView">
+      <nav class="sidebar-nav" aria-label="Dashboard Sections">
+        <button type="button" class="nav-item active" data-view="dashboardView" aria-current="page">
           <span>Command Dashboard</span>
+          <kbd>1</kbd>
         </button>
         <button type="button" class="nav-item" data-view="networkView">
           <span>District Hub Network</span>
+          <kbd>2</kbd>
         </button>
         <button type="button" class="nav-item" data-view="auditView">
           <span>Procurement &amp; Audit Log</span>
+          <kbd>3</kbd>
         </button>
       </nav>
 
       <div class="sidebar-cta">
-        <span class="cta-tag">AI OPTIMIZER</span>
-        <p>Auto-balance critical deficits from surplus CHC hubs in 1 click.</p>
+        <span class="cta-tag">AUTONOMOUS OPTIMIZER</span>
+        <p>Rebalance all critical deficits from surplus CHC hubs in 1 click.</p>
         <button id="autoResolveBtn" type="button" class="btn btn-glow">Auto-Resolve Stockouts</button>
       </div>
 
       <div class="sidebar-footer">
         <div class="engine-status">
-          <span class="pulse-dot"></span>
+          <span class="pulse-dot" aria-hidden="true"></span>
           <div>
             <strong>Holt-Winters Edge AI</strong>
             <small>Z-Score Safety Stock Active</small>
@@ -65,26 +71,27 @@
       <header class="topbar" role="banner">
         <div class="topbar-left">
           <h1 id="pageTitle">Command Dashboard</h1>
-          <span id="contextBadge" class="context-pill">Rural PHC — Monsoon Surge (+35% Burn, 5d Lead)</span>
+          <span id="contextBadge" class="context-pill">PHC-Rampur • Monsoon Surge (+35% Burn, 5d Lead)</span>
         </div>
         <div class="topbar-right">
-          <select id="regionSelect" class="top-select" aria-label="Select supply chain scenario">
+          <label for="regionSelect" class="sr-only">Supply Scenario</label>
+          <select id="regionSelect" class="top-select">
             <option value="rural_monsoon">Scenario: Monsoon Surge (+35% Burn, 5d Lead)</option>
             <option value="urban_peri">Scenario: Normal Supply (Baseline, 2d Lead)</option>
             <option value="remote_hill">Scenario: Remote Hill Terrain (6d Lead, Cold-Chain)</option>
           </select>
           <button id="simulateDayBtn" class="btn btn-secondary" type="button">+ Simulate 24h</button>
           <button id="exportOrderBtn" class="btn btn-primary" type="button">Export Indent (.CSV)</button>
-          <button id="themeToggleBtn" class="btn btn-ghost" type="button" title="Toggle Dark/Light Mode">Theme</button>
+          <button id="themeToggleBtn" class="btn btn-ghost" type="button" aria-label="Toggle Dark or Light Mode">Theme</button>
         </div>
       </header>
 
-      <main class="content-wrap" role="main">
+      <main id="mainContent" class="content-wrap" role="main" tabindex="-1">
         <!-- VIEW 1: COMMAND DASHBOARD -->
         <div id="dashboardView" class="view-section active">
           <!-- Clickable KPI Filter Row -->
           <section class="kpi-row" aria-label="Key Supply Metrics">
-            <article class="kpi-card clickable" data-filter="critical" role="button" tabindex="0" title="Click to filter Critical items">
+            <article class="kpi-card clickable" data-filter="critical" role="button" tabindex="0" aria-label="Filter Critical Stockouts">
               <div class="kpi-head">
                 <span>CRITICAL STOCKOUTS</span>
                 <span class="kpi-tag crit">&le; 3 Days</span>
@@ -93,7 +100,7 @@
               <div class="kpi-foot">Click to filter critical rows</div>
             </article>
 
-            <article class="kpi-card clickable" data-filter="warning" role="button" tabindex="0" title="Click to filter Warning items">
+            <article class="kpi-card clickable" data-filter="warning" role="button" tabindex="0" aria-label="Filter Reorder Warnings">
               <div class="kpi-head">
                 <span>REORDER WARNINGS</span>
                 <span class="kpi-tag warn">ROP Breached</span>
@@ -102,7 +109,7 @@
               <div class="kpi-foot">Click to filter warning rows</div>
             </article>
 
-            <article class="kpi-card clickable" data-filter="optimal" role="button" tabindex="0" title="Click to filter Optimal items">
+            <article class="kpi-card clickable" data-filter="optimal" role="button" tabindex="0" aria-label="Filter Optimal Runway">
               <div class="kpi-head">
                 <span>OPTIMAL RUNWAY</span>
                 <span class="kpi-tag ok">Protected</span>
@@ -111,44 +118,44 @@
               <div class="kpi-foot">Click to filter optimal rows</div>
             </article>
 
-            <article class="kpi-card clickable" data-filter="all" role="button" tabindex="0" title="Click to show all items">
+            <article class="kpi-card clickable" data-filter="all" role="button" tabindex="0" aria-label="Show All Medicines">
               <div class="kpi-head">
                 <span>CLINIC RESILIENCE</span>
                 <span class="kpi-tag info">Show All</span>
               </div>
               <div id="resilienceScore" class="kpi-num info-text">100%</div>
-              <div class="resilience-track"><div id="resilienceBar" class="resilience-fill"></div></div>
+              <div class="resilience-track" aria-hidden="true"><div id="resilienceBar" class="resilience-fill"></div></div>
             </article>
           </section>
 
           <!-- Visual Corridor Map + 14-Day Forecast Chart -->
           <div class="visual-row">
-            <section class="panel">
+            <section class="panel" aria-labelledby="chartHeading">
               <div class="panel-header">
                 <div>
-                  <h2>14-Day Stock Depletion Trajectory &amp; Danger Zone</h2>
+                  <h2 id="chartHeading">14-Day Stock Depletion Trajectory &amp; Danger Zone</h2>
                   <p class="panel-sub">Hover over chart days to inspect exact remaining stock levels</p>
                 </div>
-                <div class="chart-legend">
+                <div class="chart-legend" aria-hidden="true">
                   <span><i class="swatch crit"></i>Critical</span>
                   <span><i class="swatch warn"></i>Warning</span>
                   <span><i class="swatch ok"></i>Optimal</span>
                 </div>
               </div>
               <div class="canvas-box">
-                <canvas id="forecastCanvas" width="680" height="225" aria-label="14-day stock depletion chart"></canvas>
-                <div id="chartTooltip" class="chart-tooltip"></div>
+                <canvas id="forecastCanvas" width="680" height="225" role="img" aria-label="14-day medicine stock depletion trajectory graph"></canvas>
+                <div id="chartTooltip" class="chart-tooltip" role="status" aria-live="polite"></div>
               </div>
             </section>
 
-            <section class="panel corridor-panel">
+            <section class="panel corridor-panel" aria-labelledby="mapHeading">
               <div class="panel-header">
                 <div>
-                  <h2>Interactive Supply Corridor Map</h2>
+                  <h2 id="mapHeading">Interactive Supply Corridor Map</h2>
                   <p id="contextNote" class="panel-sub">Click any facility node (HQ, CHC, PHC) to switch view</p>
                 </div>
               </div>
-              <svg class="corridor-svg" viewBox="0 0 360 195" role="img" aria-label="District Supply Corridor Map">
+              <svg class="corridor-svg" viewBox="0 0 360 195" role="group" aria-label="District Supply Corridor Map">
                 <defs>
                   <linearGradient id="routeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
                     <stop offset="0%" stop-color="#0d9488"/>
@@ -159,25 +166,25 @@
                 <path d="M 185 95 Q 250 135 305 150" stroke="#f59e0b" stroke-width="3" fill="none"/>
                 <path d="M 55 45 Q 95 145 185 95" stroke="#94a3b8" stroke-width="2" fill="none" stroke-dasharray="4 4"/>
 
-                <g class="map-node" data-switch-clinic="District-Depot" transform="translate(55,45)" style="cursor:pointer;">
+                <g class="map-node" data-switch-clinic="District-Depot" transform="translate(55,45)" role="button" tabindex="0" aria-label="Switch to District Depot">
                   <circle r="17" fill="#0f172a" stroke="#14b8a6" stroke-width="3"/>
                   <text y="4" text-anchor="middle" fill="#fff" font-size="10" font-weight="bold">HQ</text>
                   <text y="31" text-anchor="middle" fill="currentColor" font-size="10" font-weight="700">District Depot</text>
                 </g>
 
-                <g class="map-node" data-switch-clinic="CHC-Block-HQ" transform="translate(185,95)" style="cursor:pointer;">
+                <g class="map-node" data-switch-clinic="CHC-Block-HQ" transform="translate(185,95)" role="button" tabindex="0" aria-label="Switch to CHC Block HQ">
                   <circle r="19" fill="#0d9488" stroke="#ccfbf1" stroke-width="3"/>
                   <text y="4" text-anchor="middle" fill="#fff" font-size="10" font-weight="bold">CHC</text>
                   <text y="33" text-anchor="middle" fill="currentColor" font-size="10" font-weight="700">Block Hub (3h)</text>
                 </g>
 
-                <g class="map-node" data-switch-clinic="PHC-Rampur" transform="translate(305,150)" style="cursor:pointer;">
+                <g class="map-node" data-switch-clinic="PHC-Rampur" transform="translate(305,150)" role="button" tabindex="0" aria-label="Switch to PHC Rampur">
                   <circle id="targetNodeCircle" r="19" fill="#dc2626" stroke="#fee2e2" stroke-width="3"/>
                   <text y="4" text-anchor="middle" fill="#fff" font-size="10" font-weight="bold">PHC</text>
                   <text y="31" text-anchor="middle" fill="currentColor" font-size="10" font-weight="700">PHC Rampur</text>
                 </g>
               </svg>
-              <div id="corridorStatus" class="corridor-status">Click any node above to inspect facility stock.</div>
+              <div id="corridorStatus" class="corridor-status" aria-live="polite">Click any node above to inspect facility stock.</div>
             </section>
           </div>
 
@@ -185,22 +192,23 @@
           <div class="dashboard-grid">
             <div class="left-col">
               <!-- Inventory Table Card -->
-              <section class="panel">
+              <section class="panel" aria-labelledby="invHeading">
                 <div class="panel-header">
                   <div>
-                    <h2>Essential Drug Inventory <span id="filterLabel" class="filter-chip">All Items</span></h2>
+                    <h2 id="invHeading">Essential Drug Inventory <span id="filterLabel" class="filter-chip">All Items</span></h2>
                     <p class="panel-sub">Click any medicine row for AI substitute &amp; clinical analysis</p>
                   </div>
-                  <div style="display:flex;gap:0.4rem;">
+                  <div class="toolbar-actions">
+                    <input type="search" id="searchInput" class="search-box" placeholder="Search medicine (Press /)..." aria-label="Search medicines" />
                     <button id="clearFilterBtn" class="btn btn-ghost" type="button" style="display:none;">Show All</button>
                     <button id="resetDataBtn" class="btn btn-ghost" type="button">Reset Baseline</button>
                   </div>
                 </div>
 
                 <form id="addMedForm" class="inline-form" aria-label="Update or add medicine stock">
-                  <input type="text" id="medName" placeholder="Drug name (e.g., Zinc Sulfate 20mg)" required />
-                  <input type="number" id="medStock" placeholder="Stock units" min="0" required />
-                  <input type="number" id="medDaily" placeholder="Daily burn" min="1" required />
+                  <input type="text" id="medName" placeholder="Drug name (e.g., Zinc Sulfate 20mg)" required aria-label="Medicine Name" />
+                  <input type="number" id="medStock" placeholder="Stock units" min="0" max="100000" required aria-label="Current Stock Units" />
+                  <input type="number" id="medDaily" placeholder="Daily burn" min="1" max="10000" required aria-label="Daily Consumption" />
                   <select id="medCriticality" aria-label="Criticality tier">
                     <option value="1.5">Tier 1: Life-Saving</option>
                     <option value="1.2">Tier 2: Acute Essential</option>
@@ -213,12 +221,12 @@
                   <table>
                     <thead>
                       <tr>
-                        <th>Medicine &amp; Cold-Chain</th>
-                        <th>Stock / ROP</th>
-                        <th>Adj. Burn</th>
-                        <th>Runway</th>
-                        <th>Status</th>
-                        <th>Decision Action</th>
+                        <th scope="col">Medicine &amp; Cold-Chain</th>
+                        <th scope="col">Stock / ROP</th>
+                        <th scope="col">Adj. Burn</th>
+                        <th scope="col">Runway</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Decision Action</th>
                       </tr>
                     </thead>
                     <tbody id="inventoryBody"></tbody>
@@ -232,7 +240,7 @@
               <div class="copilot-header">
                 <div class="ai-badge">AI CO-PILOT</div>
                 <h2 id="aiTitle">Supply Triage Assistant</h2>
-                <p class="panel-sub">Ask clinical substitute protocols, outbreak stress-tests, or indent summaries.</p>
+                <p class="panel-sub">Ask clinical substitute protocols, outbreak stress-tests, or INR indent budgets.</p>
               </div>
 
               <div id="chatLog" class="chat-stream" role="log" aria-live="polite"></div>
@@ -245,7 +253,7 @@
               </div>
 
               <form id="chatForm" class="copilot-input">
-                <input type="text" id="chatInput" placeholder="Ask (e.g., 'What if Oxytocin runs out?')" required />
+                <input type="text" id="chatInput" placeholder="Ask (e.g., 'What if Oxytocin runs out?')" required aria-label="Ask AI Assistant" />
                 <button type="submit" class="btn btn-primary">Send</button>
               </form>
             </aside>
@@ -285,7 +293,7 @@
   <!-- Toast Notification -->
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script src="engine.js?v=8"></script>
-  <script src="app.js?v=8"></script>
+  <script src="engine.js?v=9"></script>
+  <script src="app.js?v=9"></script>
 </body>
 </html>
