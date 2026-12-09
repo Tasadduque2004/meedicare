@@ -472,3 +472,30 @@ tr.med-row:hover { background: rgba(20, 184, 166, 0.06); }
   border-radius: 6px; padding: 0.25rem 0.5rem; font-size: 0.7rem; font-weight: 700; cursor: pointer;
 }
 .btn-switch-role:hover { background: rgba(45, 212, 191, 0.28); }
+
+/* =========================================================
+   FIREBASE AUTH MODAL (GOOGLE + EMAIL + FORGOT + GUEST DEMO)
+   ========================================================= */
+.btn-google {
+  width: 100%; display: flex; align-items: center; justify-content: center; gap: 0.65rem;
+  background: #ffffff; color: #1f2937; border: 1px solid #cbd5e1;
+  padding: 0.68rem 1rem; border-radius: 10px; font-size: 0.9rem; font-weight: 700;
+  cursor: pointer; transition: 0.15s; box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+}
+.btn-google:hover { background: #f8fafc; border-color: #94a3b8; transform: translateY(-1px); }
+.auth-links-row { display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem; margin: 0.15rem 0; }
+.text-link-btn { background: none; border: none; color: var(--link); font-weight: 600; cursor: pointer; font-size: 0.8rem; padding: 0; }
+.text-link-btn:hover { color: var(--link-hover); text-decoration: underline; }
+.inline-link-btn { background: none; border: none; color: var(--link); font-weight: 600; font-size: 0.85rem; cursor: pointer; margin-top: 0.75rem; padding: 0; }
+.inline-link-btn:hover { color: var(--link-hover); text-decoration: underline; }
+.btn-guest-demo {
+  width: 100%; background: rgba(13, 148, 136, 0.12); color: var(--primary-dark);
+  border: 1px solid rgba(13, 148, 136, 0.35); padding: 0.72rem 1rem; font-weight: 700;
+}
+body.dark-mode .btn-guest-demo { color: #2dd4bf; }
+.btn-guest-demo:hover { background: rgba(13, 148, 136, 0.22); }
+.auth-feedback {
+  padding: 0.55rem 0.75rem; border-radius: 8px; font-size: 0.8rem; margin-bottom: 0.65rem;
+  background: var(--crit-bg); color: var(--crit); border: 1px solid rgba(220, 38, 38, 0.3);
+}
+.auth-feedback.success { background: var(--ok-bg); color: var(--ok); border-color: rgba(5, 150, 105, 0.3); }
