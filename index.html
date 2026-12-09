@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=45" />
+  <link rel="stylesheet" href="styles.css?v=46" />
 </head>
 <body class="dark-mode">
   <!-- Deep Midnight-Teal Ambient Aura & Precision Grid -->
@@ -36,14 +36,11 @@
         </div>
       </div>
 
-      <nav class="landing-links" aria-label="Landing Navigation"><a href="index.html" class="nav-link">Home</a>
+      <nav class="landing-links" aria-label="Landing Navigation"><a href="dashboard.html?demo=1" class="nav-link" style="text-decoration:none;">Home</a>
         <a href="#howItWorks" class="nav-link">How It Works</a>
         <a href="#faqSection" class="nav-link">Clinical FAQ</a>
         <a href="#privacySection" class="nav-link">Privacy &amp; Ethics</a>
-        <button type="button" id="landingThemeBtn" class="btn btn-glass-sm">Theme</button>
-        <button type="button" id="homeGuestBtn" href="dashboard.html?demo=1" class="btn btn-glass-sm" style="text-decoration:none;">Guest Demo</a>
-        <button type="button" id="homeAuthBtn" href="login.html" class="btn btn-primary" style="text-decoration:none;">Sign In / Get Started &rarr;</a>
-        <button type="button" id="homeSignOutBtn" class="btn btn-ghost hidden-screen">Sign Out</button>
+        <a href="dashboard.html?demo=1" class="btn btn-glass-sm quick-demo-btn" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;">Guest Demo</a>
       </nav>
     </header>
 
@@ -60,176 +57,10 @@
           Enterprise forecasting powered by <strong>Holt-Winters Exponential Smoothing</strong>, <strong>Z-Score Dynamic Safety Buffers</strong>, and real-time <strong>Firestore Multi-Clinic Sync</strong> for rural Primary Health Centers.
         </p>
         <div class="hero-actions">
-          <button type="button" href="login.html" class="btn btn-hero" style="text-decoration:none;">Sign In with Google / Email</a>
-          <button type="button" href="dashboard.html?demo=1" class="btn btn-white-pill" style="text-decoration:none;">Try Instant Guest Demo</a>
-        </div>
+          <a href="dashboard.html?demo=1" class="btn btn-glass-sm quick-demo-btn" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;" style="text-decoration:none;">Guest Demo</a>
       </div>
 
-      <!-- Interactive Dashboard Preview Card -->
-      <div class="hero-right">
-        <div class="preview-frame quick-demo-btn" role="button" tabindex="0" title="Click to launch live interactive Command Center">
-          <div class="preview-topbar">
-            <div class="preview-dots"><span></span><span></span><span></span></div>
-            <span class="preview-url mono">PHC-Rampur &bull; Monsoon Surge (+35% Burn)</span>
-            <span class="preview-live-tag">LIVE PREVIEW</span>
-          </div>
-
-          <div class="preview-kpis">
-            <div class="p-kpi crit"><small>CRITICAL</small><strong class="mono">2</strong></div>
-            <div class="p-kpi warn"><small>WARNING</small><strong class="mono">2</strong></div>
-            <div class="p-kpi ok"><small>OPTIMAL</small><strong class="mono">1</strong></div>
-            <div class="p-kpi info"><small>RESILIENCE</small><strong class="mono">42%</strong></div>
-          </div>
-
-          <div class="preview-chart-box">
-            <div class="preview-chart-head">
-              <span>14-Day Stock Depletion Trajectory</span>
-              <span class="mono" style="color:#2dd4bf;">ROP Active</span>
-            </div>
-            <svg viewBox="0 0 320 95" class="preview-svg" aria-hidden="true">
-              <defs>
-                <linearGradient id="heroChartFill" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stop-color="#ef4444" stop-opacity="0.35"/>
-                  <stop offset="100%" stop-color="#ef4444" stop-opacity="0"/>
-                </linearGradient>
-              </defs>
-              <line x1="0" y1="74" x2="320" y2="74" stroke="#ef4444" stroke-dasharray="4 4" stroke-width="1"/>
-              <path d="M 8 14 L 75 74 L 110 88 L 8 88 Z" fill="url(#heroChartFill)"/>
-              <polyline points="8,14 75,74 110,88" fill="none" stroke="#ef4444" stroke-width="2.5"/>
-              <polyline points="8,14 115,62 175,88" fill="none" stroke="#f59e0b" stroke-width="2.2"/>
-              <polyline points="8,14 160,36 310,58" fill="none" stroke="#14b8a6" stroke-width="2.2"/>
-            </svg>
-          </div>
-
-          <div class="preview-rows">
-            <div class="p-row"><span>ORS Sachets (WHO)</span><span class="p-tag crit">2.3d &bull; Pull CHC</span></div>
-            <div class="p-row"><span>Oxytocin 10 IU Inj.</span><span class="p-tag warn">4.1d &bull; Reorder</span></div>
-          </div>
-
-          </div>
-      </div>
-    </section>
-
-    <!-- Bottom 4-Column Feature Strip -->
-    <section id="howItWorks" class="feature-strip-grid">
-      <article class="glass-card strip-card">
-        <span class="strip-num mono">01</span>
-        <h3>Context-Aware Forecasting</h3>
-        <p>Holt-Winters Exponential Smoothing with Monsoon Surge (+35% burn) &amp; Hill Terrain buffers.</p>
-      </article>
-      <article class="glass-card strip-card">
-        <span class="strip-num mono">02</span>
-        <h3>Z-Score Dynamic Safety Stock</h3>
-        <p>Multi-tier statistical lead-time buffer protection for critical biologics &amp; emergency drugs.</p>
-      </article>
-      <article class="glass-card strip-card">
-        <span class="strip-num mono">03</span>
-        <h3>Autonomous CHC Lateral Pull</h3>
-        <p>1-Click peer-to-peer rebalancing (&lt;3h transit) from neighboring Block CHC hubs.</p>
-      </article>
-      <article class="glass-card strip-card">
-        <span class="strip-num mono">04</span>
-        <h3>Firebase &amp; Firestore Cloud Sync</h3>
-        <p>Real-time multi-clinic district telemetry + zero-login Instant Guest Demo mode.</p>
-      </article>
-    </section>
-
-    <!-- Clinical & Technical FAQ -->
-    <section id="faqSection" class="landing-section">
-      <div class="section-head-center">
-        <span class="section-kicker">CLINICAL &amp; TECHNICAL FAQ</span>
-        <h2>Frequently Asked Questions</h2>
-      </div>
-      <div class="faq-list">
-        <details class="glass-card faq-item" open>
-          <summary>Can evaluators test the dashboard without creating an account?</summary>
-          <p>Yes. Click <strong>Try Instant Guest Demo</strong> anywhere on this page to jump straight into the live Command Center with full graph, surge simulator, and AI Co-Pilot access. Authenticated users get persistent Firestore cloud sync across devices.</p>
-        </details>
-        <details class="glass-card faq-item">
-          <summary>What mathematical formula drives the Dynamic Reorder Point (ROP)?</summary>
-          <p>MedGuard AI calculates <code>ROP = (Adjusted_Daily_Burn &times; Lead_Time) + (Z &times; &sigma;_demand &times; &radic;Lead_Time &times; Criticality)</code>, expanding safety buffers for Tier-1 life-saving biologics like Oxytocin and Insulin.</p>
-        </details>
-        <details class="glass-card faq-item">
-          <summary>How does MedGuard AI operate in low-connectivity rural clinics?</summary>
-          <p>All forecasting models run locally at 0 ms latency in the browser and automatically sync inventory changes to Cloud Firestore when network connectivity is available.</p>
-        </details>
-      </div>
-    </section>
-
-    <!-- Privacy Policy & Governance -->
-    <section id="privacySection" class="landing-section">
-      <div class="glass-card privacy-box">
-        <div class="privacy-grid">
-          <div>
-            <span class="section-kicker">SECURITY &amp; RESPONSIBLE AI</span>
-            <h2>Privacy Policy &amp; Data Governance</h2>
-            <p class="privacy-lead">Engineered with Firebase Authentication, Firestore security rules, and zero patient-identifiable data collection.</p>
-          </div>
-          <ul class="privacy-points">
-            <li><strong>Zero Patient PII:</strong> Tracks only aggregated medicine consumption rates and batch counts—never patient names, Aadhaar IDs, or personal records.</li>
-            <li><strong>Firebase Auth &amp; Firestore Rules:</strong> Staff sign in via Google OAuth or Email/Password; Guest Demo runs in an isolated local sandbox.</li>
-            <li><strong>XSS &amp; Input Sanitization:</strong> Every user input and clinical protocol passes through strict HTML entity encoding before rendering.</li>
-            <li><strong>Human-in-the-Loop Clinical Guidance:</strong> Therapeutic substitutes (e.g., Misoprostol for Oxytocin) explicitly require Medical Officer sign-off.</li>
-          </ul>
-        </div>
-        <div class="landing-bottom-cta">
-          <div><strong>Ready to inspect live district telemetry?</strong><span class="cta-sub">Sign in with Firebase or launch the instant Guest Demo mode.</span></div>
-          <div style="display:flex;gap:0.65rem;flex-wrap:wrap;">
-            <button type="button" href="dashboard.html?demo=1" class="btn btn-white-pill" style="text-decoration:none;">Guest Demo</a>
-            <button type="button" href="login.html" class="btn btn-hero" style="text-decoration:none;">Sign In / Get Started &rarr;</a>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <footer class="landing-footer">
-      <p>MedGuard AI &bull; Last-Mile Healthcare Supply OS &bull; Firebase Auth + Firestore &bull; <a href="#howItWorks" class="footer-link">Architecture</a> &bull; <a href="#privacySection" class="footer-link">Privacy</a></p>
-    </footer>
-  </div>
-
-  <!-- =========================================================
-       FIREBASE AUTH MODAL (GOOGLE + EMAIL/PASSWORD + FORGOT + GUEST DEMO)
-       ========================================================= -->
-  <div id="authModal" class="modal-backdrop hidden-screen" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
-    <div class="glass-card login-modal-box">
-      <div class="login-modal-head">
-        <div>
-          <span class="section-kicker">MEDGUARD CLOUD ACCESS</span>
-          <h2 id="authModalTitle">Sign in to Command Center</h2>
-          <p class="panel-sub">Sync clinic stock via Firestore or explore immediately in Guest Demo mode.</p>
-        </div>
-        <button type="button" id="closeAuthModalBtn" class="btn btn-ghost" aria-label="Close modal">&times;</button>
-      </div>
-
-      <button type="button" id="googleSignInBtn" class="btn-google">
-        <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
-          <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
-          <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
-          <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
-          <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
-        </svg>
-        <span>Continue with Google</span>
-      </button>
-
-      <div class="divider-label"><span>OR WITH EMAIL &amp; PASSWORD</span></div>
-
-      <div id="authFeedback" class="auth-feedback hidden-screen" role="alert"></div>
-
-      <form id="emailAuthForm" class="custom-login-form">
-        <input type="email" id="authEmail" placeholder="Official Email (e.g., doctor@phc.gov.in)" required />
-        <input type="password" id="authPassword" placeholder="Password (min 6 characters)" minlength="6" required />
-        <div class="auth-links-row">
-          <button type="button" id="toggleAuthModeBtn" class="text-link-btn">New clinic? Create Account</button>
-          <button type="button" id="forgotPasswordBtn" class="text-link-btn">Forgot Password?</button>
-        </div>
-        <button type="submit" id="emailSubmitBtn" class="btn btn-primary" style="width:100%;">Sign In with Email &rarr;</button>
-      </form>
-
-      <div class="divider-label"><span>NO ACCOUNT? TRY INSTANT PREVIEW</span></div>
-
-      <button type="button" class="btn btn-guest-demo quick-demo-btn">
-        Continue as Guest Demo (No Login Required) &rarr;
-      </button>
+      <a href="dashboard.html?demo=1" class="btn btn-glass-sm quick-demo-btn" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;" style="text-decoration:none;">Guest Demo</a>
     </div>
   </div>
 
@@ -485,11 +316,12 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
-  <script src="engine.js?v=45"></script>
-  <script src="app.js?v=45"></script>
-  <script src="firebase-auth.js?v=45"></script>
+  <script src="engine.js?v=46"></script>
+  <script src="app.js?v=46"></script>
+  <script src="firebase-auth.js?v=46"></script>
 </body>
 </html>
+
 
 
 
