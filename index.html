@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>MedGuard AI — District Healthcare Supply Command Center</title>
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=6" />
 </head>
 <body>
   <div class="app-shell">
@@ -26,7 +26,7 @@
         <span class="nav-label">ACTIVE FACILITY</span>
         <select id="clinicSelect" class="sidebar-select" aria-label="Select Health Facility">
           <option value="PHC-Rampur">PHC Rampur (Rural Block)</option>
-          <option value="CHC-Block-HQ">CHC Block HQ (Hub)</option>
+          <option value="CHC-Block-HQ">CHC Block HQ (Regional Hub)</option>
           <option value="District-Depot">District Cold-Chain Depot</option>
         </select>
       </div>
@@ -43,12 +43,18 @@
         </button>
       </nav>
 
+      <div class="sidebar-cta">
+        <span class="cta-tag">AI OPTIMIZER</span>
+        <p>Auto-balance critical deficits from surplus CHC hubs in 1 click.</p>
+        <button id="autoResolveBtn" type="button" class="btn btn-glow">Auto-Resolve Stockouts</button>
+      </div>
+
       <div class="sidebar-footer">
         <div class="engine-status">
-          <span id="statusDot" class="pulse-dot"></span>
+          <span class="pulse-dot"></span>
           <div>
-            <strong id="engineModeText">Hybrid Edge Engine</strong>
-            <small>Holt-Winters + Z-Score ROP</small>
+            <strong>Holt-Winters Edge AI</strong>
+            <small>Z-Score Safety Stock Active</small>
           </div>
         </div>
       </div>
@@ -62,7 +68,6 @@
           <span id="contextBadge" class="context-pill">Rural PHC — Monsoon Surge (+35% Burn, 5d Lead)</span>
         </div>
         <div class="topbar-right">
-          <label for="regionSelect" class="sr-only">Supply Scenario</label>
           <select id="regionSelect" class="top-select" aria-label="Select supply chain scenario">
             <option value="rural_monsoon">Scenario: Monsoon Surge (+35% Burn, 5d Lead)</option>
             <option value="urban_peri">Scenario: Normal Supply (Baseline, 2d Lead)</option>
@@ -70,6 +75,7 @@
           </select>
           <button id="simulateDayBtn" class="btn btn-secondary" type="button">+ Simulate 24h</button>
           <button id="exportOrderBtn" class="btn btn-primary" type="button">Export Indent (.CSV)</button>
+          <button id="themeToggleBtn" class="btn btn-ghost" type="button" title="Toggle Dark/Light Mode">Theme</button>
         </div>
       </header>
 
@@ -84,7 +90,7 @@
                 <span class="kpi-tag crit">&le; 3 Days</span>
               </div>
               <div id="criticalCount" class="kpi-num crit-text">0</div>
-              <div class="kpi-foot">Requires immediate CHC pull</div>
+              <div class="kpi-foot">Immediate CHC lateral pull</div>
             </article>
 
             <article class="kpi-card">
@@ -102,40 +108,84 @@
                 <span class="kpi-tag ok">Protected</span>
               </div>
               <div id="optimalCount" class="kpi-num ok-text">0</div>
-              <div class="kpi-foot">Above Z-score safety stock</div>
+              <div class="kpi-foot">Above Z-score safety floor</div>
             </article>
 
             <article class="kpi-card">
               <div class="kpi-head">
-                <span>RESILIENCE INDEX</span>
-                <span class="kpi-tag info">Weighted</span>
+                <span>CLINIC RESILIENCE</span>
+                <span class="kpi-tag info">Live Score</span>
               </div>
               <div id="resilienceScore" class="kpi-num info-text">100%</div>
-              <div id="contextNote" class="kpi-foot">Monitoring supply chain...</div>
+              <div class="resilience-track"><div id="resilienceBar" class="resilience-fill"></div></div>
             </article>
           </section>
+
+          <!-- Visual Corridor Map + 14-Day Forecast Chart -->
+          <div class="visual-row">
+            <section class="panel">
+              <div class="panel-header">
+                <div>
+                  <h2>14-Day Stock Depletion Trajectory &amp; Danger Zone</h2>
+                  <p class="panel-sub">Hover over chart days to inspect exact remaining stock levels</p>
+                </div>
+                <div class="chart-legend">
+                  <span><i class="swatch crit"></i>Critical</span>
+                  <span><i class="swatch warn"></i>Warning</span>
+                  <span><i class="swatch ok"></i>Optimal</span>
+                </div>
+              </div>
+              <div class="canvas-box">
+                <canvas id="forecastCanvas" width="680" height="225" aria-label="14-day stock depletion chart"></canvas>
+                <div id="chartTooltip" class="chart-tooltip"></div>
+              </div>
+            </section>
+
+            <section class="panel corridor-panel">
+              <div class="panel-header">
+                <div>
+                  <h2>Live Last-Mile Supply Corridor</h2>
+                  <p id="contextNote" class="panel-sub">Active district hub routing &amp; cold-chain status</p>
+                </div>
+              </div>
+              <svg class="corridor-svg" viewBox="0 0 360 195" role="img" aria-label="District Supply Corridor Map">
+                <defs>
+                  <linearGradient id="routeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#0d9488"/>
+                    <stop offset="100%" stop-color="#2563eb"/>
+                  </linearGradient>
+                </defs>
+                <!-- Connecting Lines -->
+                <path d="M 55 45 Q 175 25 185 95" stroke="url(#routeGrad)" stroke-width="3" fill="none" stroke-dasharray="6 4"/>
+                <path d="M 185 95 Q 250 135 305 150" stroke="#f59e0b" stroke-width="3" fill="none"/>
+                <path d="M 55 45 Q 95 145 185 95" stroke="#94a3b8" stroke-width="2" fill="none" stroke-dasharray="4 4"/>
+
+                <!-- Nodes -->
+                <g transform="translate(55,45)">
+                  <circle r="16" fill="#0f172a" stroke="#14b8a6" stroke-width="3"/>
+                  <text y="4" text-anchor="middle" fill="#fff" font-size="10" font-weight="bold">HQ</text>
+                  <text y="30" text-anchor="middle" fill="currentColor" font-size="10" font-weight="700">District Depot</text>
+                </g>
+
+                <g transform="translate(185,95)">
+                  <circle r="18" fill="#0d9488" stroke="#ccfbf1" stroke-width="3"/>
+                  <text y="4" text-anchor="middle" fill="#fff" font-size="10" font-weight="bold">CHC</text>
+                  <text y="32" text-anchor="middle" fill="currentColor" font-size="10" font-weight="700">Block Hub (3h ETA)</text>
+                </g>
+
+                <g transform="translate(305,150)">
+                  <circle id="targetNodeCircle" r="18" fill="#dc2626" stroke="#fee2e2" stroke-width="3"/>
+                  <text y="4" text-anchor="middle" fill="#fff" font-size="10" font-weight="bold">PHC</text>
+                  <text y="30" text-anchor="middle" fill="currentColor" font-size="10" font-weight="700">Last-Mile Clinic</text>
+                </g>
+              </svg>
+              <div id="corridorStatus" class="corridor-status">Alert: Lateral dispatch corridor primed for critical drugs.</div>
+            </section>
+          </div>
 
           <!-- Main Split Grid -->
           <div class="dashboard-grid">
             <div class="left-col">
-              <!-- Forecast Chart Card -->
-              <section class="panel">
-                <div class="panel-header">
-                  <div>
-                    <h2>14-Day Depletion Trajectory &amp; Safety Floor</h2>
-                    <p class="panel-sub">Holt-Winters burn projection for top at-risk essential medicines</p>
-                  </div>
-                  <div class="chart-legend">
-                    <span><i class="swatch crit"></i>Critical</span>
-                    <span><i class="swatch warn"></i>Warning</span>
-                    <span><i class="swatch ok"></i>Optimal</span>
-                  </div>
-                </div>
-                <div class="canvas-box">
-                  <canvas id="forecastCanvas" width="760" height="220" aria-label="14-day stock depletion chart"></canvas>
-                </div>
-              </section>
-
               <!-- Inventory Table Card -->
               <section class="panel">
                 <div class="panel-header">
@@ -163,7 +213,7 @@
                     <thead>
                       <tr>
                         <th>Medicine &amp; Cold-Chain</th>
-                        <th>Stock / Safety</th>
+                        <th>Stock / ROP</th>
                         <th>Adj. Burn</th>
                         <th>Runway</th>
                         <th>Status</th>
@@ -234,7 +284,7 @@
   <!-- Toast Notification -->
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script src="engine.js"></script>
-  <script src="app.js"></script>
+  <script src="engine.js?v=6"></script>
+  <script src="app.js?v=6"></script>
 </body>
 </html>

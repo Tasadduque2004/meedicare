@@ -1,4 +1,4 @@
-﻿const STORAGE_KEY = "medguard_enterprise_v3";
+﻿const STORAGE_KEY = "medguard_enterprise_v6";
 
 const DEFAULT_FACILITIES = {
   "PHC-Rampur": [
@@ -30,6 +30,8 @@ const regionSelect = document.getElementById("regionSelect");
 const inventoryBody = document.getElementById("inventoryBody");
 const chatLog = document.getElementById("chatLog");
 const canvas = document.getElementById("forecastCanvas");
+const chartTooltip = document.getElementById("chartTooltip");
+let lastEvaluated = [];
 
 function saveState() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -70,16 +72,30 @@ document.querySelectorAll(".nav-item").forEach((btn) => {
   });
 });
 
+// Dark/Light Theme Toggle
+document.getElementById("themeToggleBtn").addEventListener("click", () => {
+  document.body.classList.toggle("dark-mode");
+  drawChart(lastEvaluated);
+});
+
 function drawChart(evaluated) {
   if (!canvas || !canvas.getContext) return;
   const ctx = canvas.getContext("2d");
   const w = canvas.width, h = canvas.height;
   ctx.clearRect(0, 0, w, h);
 
-  const padL = 44, padR = 20, padT = 22, padB = 28;
+  const isDark = document.body.classList.contains("dark-mode");
+  const gridCol = isDark ? "#1f2937" : "#e2e8f0";
+  const labelCol = isDark ? "#9ca3af" : "#64748b";
+
+  const padL = 44, padR = 20, padT = 24, padB = 28;
   const plotW = w - padL - padR, plotH = h - padT - padB;
 
-  ctx.strokeStyle = "#e2e8f0";
+  // Danger Zone Highlight (Bottom 20% Safety Floor)
+  ctx.fillStyle = isDark ? "rgba(220, 38, 38, 0.12)" : "rgba(254, 226, 226, 0.45)";
+  ctx.fillRect(padL, padT + plotH * 0.8, plotW, plotH * 0.2);
+
+  ctx.strokeStyle = gridCol;
   ctx.lineWidth = 1;
   for (let i = 0; i <= 4; i++) {
     const y = padT + (plotH / 4) * i;
@@ -87,14 +103,14 @@ function drawChart(evaluated) {
     ctx.moveTo(padL, y);
     ctx.lineTo(w - padR, y);
     ctx.stroke();
-    ctx.fillStyle = "#64748b";
+    ctx.fillStyle = labelCol;
     ctx.font = "11px system-ui";
     ctx.fillText(`${100 - i * 25}%`, 6, y + 4);
   }
 
   for (let d = 0; d <= 14; d += 2) {
     const x = padL + (plotW / 14) * d;
-    ctx.fillStyle = "#64748b";
+    ctx.fillStyle = labelCol;
     ctx.font = "11px system-ui";
     ctx.fillText(`Day ${d}`, x - 14, h - 8);
   }
@@ -116,9 +132,26 @@ function drawChart(evaluated) {
 
     ctx.fillStyle = color;
     ctx.font = "600 11px system-ui";
-    ctx.fillText(`● ${item.name.split(" ")[0]} (${item.daysLeft}d)`, padL + 12 + idx * 145, 13);
+    ctx.fillText(`● ${item.name.split(" ")[0]} (${item.daysLeft}d)`, padL + 10 + idx * 145, 14);
   });
 }
+
+// Interactive Hover Tooltip on Chart
+canvas.addEventListener("mousemove", (e) => {
+  if (!lastEvaluated.length) return;
+  const rect = canvas.getBoundingClientRect();
+  const relX = (e.clientX - rect.left) / rect.width;
+  const day = Math.min(14, Math.max(0, Math.round(((relX * canvas.width - 44) / (canvas.width - 64)) * 14)));
+  const topItems = [...lastEvaluated].sort((a, b) => a.daysLeft - b.daysLeft).slice(0, 4);
+  const lines = [`Day ${day} Projected Stock:`].concat(
+    topItems.map((m) => `• ${m.name.split(" ")[0]}: ${m.trajectory[day]} units`)
+  );
+  chartTooltip.textContent = lines.join("\n");
+  chartTooltip.style.display = "block";
+});
+canvas.addEventListener("mouseleave", () => {
+  chartTooltip.style.display = "none";
+});
 
 window.pullLateralStock = function (id) {
   const clinic = clinicSelect.value;
@@ -128,15 +161,39 @@ window.pullLateralStock = function (id) {
   if (!item) return;
 
   const evalItem = evaluateMedicine(item, ctxKey);
-  const qty = Math.ceil(evalItem.adjustedDaily * 5);
+  const qty = Math.ceil(evalItem.adjustedDaily * 6);
   item.stock += qty;
   saveState();
   renderAll();
-  const msg = `Dispatched +${qty} units of ${item.name} to ${clinic} via lateral CHC transfer.`;
+  const msg = `Dispatched +${qty} units of ${item.name} to ${clinic} via CHC lateral pull.`;
   logAudit(msg);
   showToast(msg);
-  appendMessage(`${msg} Updated runway: ${evaluateMedicine(item, ctxKey).daysLeft} days.`, "ai");
+  appendMessage(`${msg} New runway: ${evaluateMedicine(item, ctxKey).daysLeft} days.`, "ai");
 };
+
+// One-Click AI Auto-Resolve All Stockouts
+document.getElementById("autoResolveBtn").addEventListener("click", () => {
+  const clinic = clinicSelect.value;
+  const ctxKey = regionSelect.value;
+  let fixedCount = 0;
+  state.facilities[clinic].forEach((item) => {
+    const evalItem = evaluateMedicine(item, ctxKey);
+    if (evalItem.status !== "optimal") {
+      item.stock += Math.ceil(evalItem.adjustedDaily * 9);
+      fixedCount++;
+    }
+  });
+  saveState();
+  renderAll();
+  if (fixedCount > 0) {
+    const msg = `AI Optimizer balanced ${fixedCount} at-risk drugs at ${clinic} via CHC & Cold-Chain Depot transfers.`;
+    logAudit(msg);
+    showToast(msg);
+    appendMessage(`${msg} Clinic Resilience restored to 100%.`, "ai");
+  } else {
+    showToast("All essential stocks are already optimal!");
+  }
+});
 
 function renderNetwork() {
   const grid = document.getElementById("hubCardsGrid");
@@ -169,13 +226,30 @@ function renderAll() {
   const profile = CONTEXT_PROFILES[ctxKey];
   const list = state.facilities[clinic] || [];
   const evaluated = list.map((m) => evaluateMedicine(m, ctxKey));
+  lastEvaluated = evaluated;
+
+  const critNum = evaluated.filter((i) => i.status === "critical").length;
+  const warnNum = evaluated.filter((i) => i.status === "warning").length;
+  const optNum = evaluated.filter((i) => i.status === "optimal").length;
+  const resScore = calculateResilienceScore(evaluated);
 
   document.getElementById("contextBadge").textContent = profile.label;
-  document.getElementById("criticalCount").textContent = evaluated.filter((i) => i.status === "critical").length;
-  document.getElementById("warningCount").textContent = evaluated.filter((i) => i.status === "warning").length;
-  document.getElementById("optimalCount").textContent = evaluated.filter((i) => i.status === "optimal").length;
-  document.getElementById("resilienceScore").textContent = `${calculateResilienceScore(evaluated)}%`;
+  document.getElementById("criticalCount").textContent = critNum;
+  document.getElementById("warningCount").textContent = warnNum;
+  document.getElementById("optimalCount").textContent = optNum;
+  document.getElementById("resilienceScore").textContent = `${resScore}%`;
+  document.getElementById("resilienceBar").style.width = `${resScore}%`;
   document.getElementById("contextNote").textContent = profile.note;
+
+  // Update Live Corridor Map Node Color & Status
+  const nodeCircle = document.getElementById("targetNodeCircle");
+  const corridorStatus = document.getElementById("corridorStatus");
+  if (nodeCircle && corridorStatus) {
+    nodeCircle.setAttribute("fill", critNum > 0 ? "#dc2626" : warnNum > 0 ? "#d97706" : "#059669");
+    corridorStatus.textContent = critNum > 0
+      ? `ALERT: ${critNum} critical medicine(s) queued for 3h lateral CHC van transfer.`
+      : `NOMINAL: All supply routes green within ${profile.leadTimeDays}-day lead window.`;
+  }
 
   inventoryBody.innerHTML = evaluated
     .map((m) => {
@@ -184,7 +258,7 @@ function renderAll() {
       return `
       <tr>
         <td><strong>${sanitizeText(m.name)}</strong>${m.coldChain ? " ❄️" : ""}</td>
-        <td><strong>${m.stock}</strong> <span style="color:#64748b;font-size:0.75rem;">(ROP ${Math.ceil(m.adjustedDaily * m.reorderPointDays)})</span></td>
+        <td><strong>${m.stock}</strong> <span style="color:var(--muted);font-size:0.75rem;">(ROP ${Math.ceil(m.adjustedDaily * m.reorderPointDays)})</span></td>
         <td>${m.adjustedDaily}/d</td>
         <td>
           <strong>${m.daysLeft}d</strong>
@@ -195,7 +269,7 @@ function renderAll() {
           ${
             m.status === "critical"
               ? `<button type="button" class="btn btn-pull" onclick="pullLateralStock(${m.id})">Pull CHC Stock</button>`
-              : `<span style="color:#475569;font-size:0.8rem;">${sanitizeText(m.action)}</span>`
+              : `<span style="color:var(--muted);font-size:0.8rem;">${sanitizeText(m.action)}</span>`
           }
         </td>
       </tr>
@@ -307,4 +381,4 @@ document.querySelectorAll(".pill-btn").forEach((btn) => {
 });
 
 renderAll();
-appendMessage("MedGuard AI Enterprise Command ready. Select any facility or scenario to evaluate stockout runways.", "ai");
+appendMessage("MedGuard AI Enterprise Command ready. Hover over the trajectory chart or click 'Auto-Resolve Stockouts' to optimize district supply.", "ai");
