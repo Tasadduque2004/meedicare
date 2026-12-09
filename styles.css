@@ -342,7 +342,7 @@ canvas { width: 100%; height: auto; display: block; cursor: crosshair; }
   padding: 0.45rem 0.7rem; border-radius: 8px; font-size: 0.75rem; pointer-events: none; display: none; white-space: pre-line;
 }
 
-.inline-form { display: grid; grid-template-columns: 1.4fr 0.75fr 0.75fr 1fr auto; gap: 0.5rem; margin-bottom: 0.9rem; }
+.inline-form { display: grid; grid-template-columns: minmax(140px, 1.3fr) minmax(85px, 0.7fr) minmax(85px, 0.7fr) minmax(120px, 0.9fr) auto; gap: 0.5rem; margin-bottom: 0.9rem; }
 .btn { padding: 0.52rem 0.92rem; border-radius: 8px; font-size: 0.82rem; font-weight: 600; border: none; cursor: pointer; transition: 0.15s; white-space: nowrap; font-family: var(--font-sans); }
 .btn-primary { background: linear-gradient(135deg, #0d9488, #0284c7); color: #fff; }
 .btn-primary:hover { filter: brightness(1.06); }
@@ -499,3 +499,4 @@ body.dark-mode .btn-guest-demo { color: #2dd4bf; }
   background: var(--crit-bg); color: var(--crit); border: 1px solid rgba(220, 38, 38, 0.3);
 }
 .auth-feedback.success { background: var(--ok-bg); color: var(--ok); border-color: rgba(5, 150, 105, 0.3); }
+

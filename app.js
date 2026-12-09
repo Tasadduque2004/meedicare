@@ -445,7 +445,7 @@ document.addEventListener("click", (e) => {
 
   const navBtn = e.target.closest(".nav-item");
   if (navBtn) {
-    switchView(navBtn.getAttribute("data-view"), navBtn.textContent.trim());
+    const labelSpan = navBtn.querySelector("span"); switchView(navBtn.getAttribute("data-view"), labelSpan ? labelSpan.textContent.trim() : navBtn.textContent.trim());
     return;
   }
 
@@ -747,3 +747,4 @@ if (customLoginForm) {
     completeDemoLogin(name, role, "PHC-Rampur");
   });
 }
+
