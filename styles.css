@@ -417,3 +417,58 @@ tr.med-row:hover { background: rgba(20, 184, 166, 0.06); }
   background: var(--ok-bg); color: var(--ok); border: 1px solid rgba(5, 150, 105, 0.3);
   padding: 0.28rem 0.55rem; font-size: 0.72rem; margin-left: 0.3rem;
 }
+
+/* =========================================================
+   ROLE-BASED DEMO LOGIN MODAL & SIDEBAR PROFILE
+   ========================================================= */
+.modal-backdrop {
+  position: fixed; inset: 0; background: rgba(2, 6, 23, 0.72);
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  display: grid; place-items: center; padding: 1rem; z-index: 60;
+  animation: fadeSlideUp 0.25s ease;
+}
+.login-modal-box {
+  width: 100%; max-width: 540px; background: var(--surface-solid);
+  border: 1px solid var(--border); box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.45);
+}
+.login-modal-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; margin-bottom: 1.15rem; }
+.demo-roles-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.7rem; }
+.role-card {
+  text-align: left; background: var(--surface-alt); border: 1px solid var(--border);
+  border-radius: 12px; padding: 0.85rem; cursor: pointer; transition: 0.16s; color: var(--text);
+}
+.role-card:hover { border-color: var(--primary); transform: translateY(-2px); box-shadow: 0 8px 18px rgba(13, 148, 136, 0.15); }
+.role-card strong { display: block; font-size: 0.92rem; margin: 0.35rem 0 0.15rem; }
+.role-card small { display: block; font-size: 0.74rem; color: var(--muted); line-height: 1.3; }
+.role-badge { font-size: 0.62rem; font-weight: 800; padding: 0.15rem 0.45rem; border-radius: 5px; letter-spacing: 0.05em; }
+.role-badge.dmo { background: var(--info-bg); color: var(--info); }
+.role-badge.phc { background: var(--ok-bg); color: var(--ok); }
+.role-badge.depot { background: var(--warn-bg); color: var(--warn); }
+
+.divider-label {
+  text-align: center; margin: 1.1rem 0; position: relative; font-size: 0.7rem;
+  font-weight: 700; color: var(--muted); letter-spacing: 0.06em;
+}
+.divider-label::before {
+  content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: var(--border); z-index: 0;
+}
+.divider-label span { background: var(--surface-solid); padding: 0 0.65rem; position: relative; z-index: 1; }
+.custom-login-form { display: flex; flex-direction: column; gap: 0.65rem; }
+
+.sidebar-user-card {
+  display: flex; align-items: center; gap: 0.65rem;
+  background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px; padding: 0.65rem 0.75rem; margin-top: 1rem;
+}
+.user-avatar {
+  width: 34px; height: 34px; border-radius: 8px; background: linear-gradient(135deg, #0d9488, #2563eb);
+  color: #fff; font-weight: 800; font-size: 0.82rem; display: grid; place-items: center; flex-shrink: 0;
+}
+.user-meta { flex: 1; min-width: 0; }
+.user-meta strong { display: block; font-size: 0.82rem; color: #f8fafc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.user-meta small { display: block; font-size: 0.68rem; color: #94a3b8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.btn-switch-role {
+  background: rgba(45, 212, 191, 0.15); color: #2dd4bf; border: 1px solid rgba(45, 212, 191, 0.3);
+  border-radius: 6px; padding: 0.25rem 0.5rem; font-size: 0.7rem; font-weight: 700; cursor: pointer;
+}
+.btn-switch-role:hover { background: rgba(45, 212, 191, 0.28); }

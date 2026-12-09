@@ -678,3 +678,72 @@ document.addEventListener("keydown", (e) => {
 
 renderAll();
 appendMessage("MedGuard AI Co-Pilot ready. Drag the top 'Outbreak Surge' slider or click any graph legend pill to isolate depletion curves.", "ai", true);
+
+// =========================================================
+// ROLE-BASED DEMO LOGIN CONTROLLER
+// =========================================================
+function openLoginModal() {
+  const modal = document.getElementById("demoLoginModal");
+  if (modal) modal.classList.remove("hidden-screen");
+}
+
+function closeLoginModal() {
+  const modal = document.getElementById("demoLoginModal");
+  if (modal) modal.classList.add("hidden-screen");
+}
+
+function completeDemoLogin(userName, userRole, targetFacility = "PHC-Rampur") {
+  const initials = userName
+    .split(" ")
+    .map((w) => w[0])
+    .join("")
+    .toUpperCase()
+    .slice(0, 2);
+
+  const avatarEl = document.getElementById("userAvatar");
+  const nameEl = document.getElementById("activeUserName");
+  const roleEl = document.getElementById("activeUserRole");
+  if (avatarEl) avatarEl.textContent = initials || "MD";
+  if (nameEl) nameEl.textContent = userName;
+  if (roleEl) roleEl.textContent = userRole;
+
+  closeLoginModal();
+  openCommandCenter();
+  switchFacility(targetFacility);
+  logAudit(`Authenticated session: ${userName} (${userRole}) at ${targetFacility}.`);
+  showToast(`Signed in as ${userName} (${userRole})`);
+}
+
+// Override Get Started buttons to open Role Login Modal first
+document.addEventListener("click", (e) => {
+  if (e.target.closest(".launch-app-btn") || e.target.closest("#switchRoleBtn")) {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    openLoginModal();
+    return;
+  }
+
+  if (e.target.closest("#closeLoginModalBtn") || e.target.id === "demoLoginModal") {
+    closeLoginModal();
+    return;
+  }
+
+  const roleBtn = e.target.closest(".role-card");
+  if (roleBtn) {
+    completeDemoLogin(
+      roleBtn.getAttribute("data-demo-user"),
+      roleBtn.getAttribute("data-demo-role"),
+      roleBtn.getAttribute("data-demo-facility")
+    );
+  }
+}, true);
+
+const customLoginForm = document.getElementById("customLoginForm");
+if (customLoginForm) {
+  customLoginForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const name = document.getElementById("loginNameInput").value.trim() || "Evaluator Guest";
+    const role = document.getElementById("loginRoleSelect").value;
+    completeDemoLogin(name, role, "PHC-Rampur");
+  });
+}

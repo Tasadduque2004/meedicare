@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=18" />
+  <link rel="stylesheet" href="styles.css?v=20" />
 </head>
 <body>
   <div class="bg-canvas" aria-hidden="true">
@@ -144,6 +144,15 @@
           <span class="brand-title">MedGuard<span class="accent">AI</span></span>
           <span class="brand-sub">Last-Mile Supply OS</span>
         </div>
+      </div>
+
+            <div class="sidebar-user-card">
+        <div class="user-avatar" id="userAvatar">AS</div>
+        <div class="user-meta">
+          <strong id="activeUserName">Dr. A. Sharma</strong>
+          <small id="activeUserRole">District Medical Officer</small>
+        </div>
+        <button type="button" id="switchRoleBtn" class="btn-switch-role" title="Switch Demo Role">Switch</button>
       </div>
 
       <div class="sidebar-section">
@@ -369,9 +378,58 @@
     </div>
   </div>
 
+    <!-- =========================================================
+       DEMO LOGIN MODAL (1-CLICK ROLE ACCESS + CUSTOM LOGIN)
+       ========================================================= -->
+  <div id="demoLoginModal" class="modal-backdrop hidden-screen" role="dialog" aria-modal="true" aria-labelledby="loginModalTitle">
+    <div class="glass-card login-modal-box">
+      <div class="login-modal-head">
+        <div>
+          <span class="section-kicker">ROLE-BASED ACCESS CONTROL</span>
+          <h2 id="loginModalTitle">Sign in to MedGuard AI</h2>
+          <p class="panel-sub">Select a 1-click demo profile or enter custom credentials to launch the Command Center.</p>
+        </div>
+        <button type="button" id="closeLoginModalBtn" class="btn btn-ghost" aria-label="Close login modal">&times;</button>
+      </div>
+
+      <div class="demo-roles-grid">
+        <button type="button" class="role-card" data-demo-user="Dr. A. Sharma" data-demo-role="District Medical Officer" data-demo-facility="PHC-Rampur">
+          <span class="role-badge dmo">DMO ADMIN</span>
+          <strong>Dr. A. Sharma</strong>
+          <small>District Medical Officer • Full Access</small>
+        </button>
+
+        <button type="button" class="role-card" data-demo-user="R. Verma" data-demo-role="PHC Pharmacist" data-demo-facility="PHC-Rampur">
+          <span class="role-badge phc">CLINIC OPS</span>
+          <strong>R. Verma</strong>
+          <small>PHC Rampur Pharmacist • Stock &amp; Pull</small>
+        </button>
+
+        <button type="button" class="role-card" data-demo-user="S. Nair" data-demo-role="Cold-Chain Lead" data-demo-facility="District-Depot">
+          <span class="role-badge depot">LOGISTICS</span>
+          <strong>S. Nair</strong>
+          <small>District Depot • ILR Cold-Chain Lead</small>
+        </button>
+      </div>
+
+      <div class="divider-label"><span>OR CUSTOM DEMO SIGN IN</span></div>
+
+      <form id="customLoginForm" class="custom-login-form">
+        <input type="text" id="loginNameInput" placeholder="Your Name (e.g., Judge / Visitor)" value="Evaluator Guest" required />
+        <select id="loginRoleSelect" aria-label="Select Role">
+          <option value="District Medical Officer">Role: District Medical Officer</option>
+          <option value="PHC Pharmacist">Role: PHC Pharmacist</option>
+          <option value="Cold-Chain Logistics Lead">Role: Cold-Chain Logistics Lead</option>
+        </select>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Enter Command Center &rarr;</button>
+      </form>
+    </div>
+  </div>
+
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script src="engine.js?v=18"></script>
-  <script src="app.js?v=18"></script>
+  <script src="engine.js?v=20"></script>
+  <script src="app.js?v=20"></script>
 </body>
 </html>
+
