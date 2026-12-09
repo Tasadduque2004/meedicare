@@ -3,12 +3,13 @@
 // =========================================================
 // Replace the values below with your Firebase Project Config if not auto-injected:
 const FIREBASE_CONFIG = {
-  apiKey: "YOUR_FIREBASE_API_KEY",
-  authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
-  projectId: "YOUR_PROJECT_ID",
-  storageBucket: "YOUR_PROJECT_ID.appspot.com",
-  messagingSenderId: "YOUR_SENDER_ID",
-  appId: "YOUR_APP_ID"
+  apiKey: "AIzaSyDQCDNLxginDxXGV2u_lzSDO5RQMZzSunQ",
+  authDomain: "medpulse-lastmile.firebaseapp.com",
+  projectId: "medpulse-lastmile",
+  storageBucket: "medpulse-lastmile.firebasestorage.app",
+  messagingSenderId: "744203672126",
+  appId: "1:744203672126:web:138df8f862915d4daacf6f",
+  measurementId: "G-E35SQR57ET"
 };
 
 let fbAuth = null;
@@ -249,3 +250,4 @@ if (emailAuthForm) {
 }
 
 initFirebaseServices();
+
