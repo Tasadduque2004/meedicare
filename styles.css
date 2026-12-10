@@ -634,3 +634,157 @@ summary:focus-visible,
     transition-duration: 0.01ms !important;
   }
 }
+
+/* =========================================================
+   MODERN HEALTHTECH SAAS VISUAL UPGRADE (v60)
+   ========================================================= */
+:root {
+  --bg-deep: #060b14;
+  --surface-card: rgba(13, 21, 36, 0.72);
+  --surface-card-hover: rgba(17, 28, 48, 0.86);
+  --border-hairline: rgba(148, 163, 184, 0.14);
+  --border-glow: rgba(45, 212, 191, 0.38);
+  --teal-primary: #14b8a6;
+  --teal-bright: #2dd4bf;
+  --shadow-elevated: 0 20px 45px -15px rgba(2, 6, 23, 0.75);
+}
+
+body.dark-mode {
+  background-color: var(--bg-deep);
+  background-image:
+    radial-gradient(circle at 15% 12%, rgba(20, 184, 166, 0.14), transparent 36%),
+    radial-gradient(circle at 85% 18%, rgba(56, 189, 248, 0.10), transparent 38%),
+    radial-gradient(circle at 50% 90%, rgba(16, 185, 129, 0.08), transparent 45%);
+}
+
+/* Navbar glass pill refinement */
+.landing-nav {
+  background: rgba(10, 17, 30, 0.72);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--border-hairline);
+  box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.65);
+  border-radius: 16px;
+}
+
+/* Hero typography & spacing */
+.hero-title {
+  letter-spacing: -0.03em;
+  line-height: 1.08;
+}
+
+.gradient-text {
+  background: linear-gradient(135deg, #5eead4 0%, #2dd4bf 45%, #38bdf8 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Crisp glass cards across Landing & Dashboard */
+.glass-card,
+.preview-frame,
+.panel,
+.kpi-card,
+.auth-card {
+  background: var(--surface-card);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--border-hairline);
+  box-shadow: var(--shadow-elevated);
+  border-radius: 16px;
+}
+
+.glass-card:hover,
+.preview-frame:hover,
+.panel:hover,
+.kpi-card:hover {
+  background: var(--surface-card-hover);
+  border-color: var(--border-glow);
+  transform: translateY(-2px);
+}
+
+/* Refined buttons */
+.btn-primary,
+.btn-hero {
+  background: linear-gradient(135deg, #14b8a6 0%, #0d9488 100%);
+  color: #ffffff;
+  border: 1px solid rgba(94, 234, 212, 0.35);
+  box-shadow: 0 8px 24px -6px rgba(20, 184, 166, 0.5);
+  font-weight: 600;
+}
+
+.btn-primary:hover,
+.btn-hero:hover {
+  background: linear-gradient(135deg, #2dd4bf 0%, #14b8a6 100%);
+  box-shadow: 0 12px 28px -6px rgba(45, 212, 191, 0.6);
+  transform: translateY(-1px);
+}
+
+.btn-white-pill {
+  background: rgba(255, 255, 255, 0.95);
+  color: #0f172a;
+  font-weight: 600;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  box-shadow: 0 8px 22px -8px rgba(255, 255, 255, 0.35);
+}
+
+.btn-white-pill:hover {
+  background: #ffffff;
+  transform: translateY(-1px);
+}
+
+.btn-glass-sm {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border-hairline);
+  color: #e2e8f0;
+}
+
+.btn-glass-sm:hover {
+  background: rgba(45, 212, 191, 0.12);
+  border-color: var(--border-glow);
+  color: #ffffff;
+}
+
+/* Metrics ribbon on landing page */
+.impact-metrics-bar {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 1rem;
+  max-width: 1180px;
+  margin: 0 auto 2.5rem auto;
+  padding: 0 1.25rem;
+}
+
+.impact-metric-pill {
+  background: rgba(13, 21, 36, 0.65);
+  border: 1px solid var(--border-hairline);
+  border-radius: 14px;
+  padding: 1rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.impact-metric-pill strong {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 1.35rem;
+  color: #2dd4bf;
+}
+
+.impact-metric-pill span {
+  font-size: 0.82rem;
+  color: #94a3b8;
+}
+
+/* Dashboard table & sidebar polish */
+.sidebar {
+  background: rgba(8, 14, 26, 0.88);
+  border-right: 1px solid var(--border-hairline);
+}
+
+table tbody tr {
+  transition: background-color 0.15s ease;
+}
+
+table tbody tr:hover {
+  background: rgba(45, 212, 191, 0.06);
+}
