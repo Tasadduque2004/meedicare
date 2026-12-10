@@ -8,9 +8,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=48" />
+  <link rel="stylesheet" href="styles.css?v=50" />
 </head>
 <body class="dark-mode">
+  <a href="#mainContent" class="skip-link">Skip to main content</a>
   <div class="bg-canvas" aria-hidden="true">
     <div class="orb orb-1"></div>
     <div class="orb orb-2"></div>
@@ -43,7 +44,7 @@
       </nav>
     </header>
 
-    <section class="hero-split">
+    <main id="mainContent" tabindex="-1"><section class="hero-split">
       <div class="hero-left">
         <div class="hero-badge">
           <span class="pulse-dot"></span> LIVE DEMO &bull; OPEN SOURCE &bull; FIRESTORE CLOUD
@@ -169,9 +170,7 @@
           </div>
         </div>
       </div>
-    </section>
-
-    <footer class="landing-footer">
+    </section></main>`r`n    <footer class="landing-footer" role="contentinfo">
       <p>MedGuard AI &bull; Last-Mile Healthcare Supply OS &bull; Firebase Auth + Firestore</p>
     </footer>
   </div>
@@ -179,7 +178,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="firebase-auth.js?v=48"></script>
+  <script src="firebase-auth.js?v=50"></script>
   <script>
     (function () {
       const themeBtn = document.getElementById("landingThemeBtn");
@@ -192,4 +191,5 @@
   </script>
 </body>
 </html>
+
 

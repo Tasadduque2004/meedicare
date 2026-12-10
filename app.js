@@ -859,3 +859,12 @@ window.addEventListener("popstate", () => {
 if (!window.location.hash) {
   history.replaceState({ route: "#home" }, "", "#home");
 }
+
+/* MEDGUARD_SAFE_GUARDS_V50 */
+(function () {
+  window.addEventListener("error", function (event) {
+    if (event && event.message) {
+      console.warn("Handled runtime guard:", event.message);
+    }
+  });
+})();
