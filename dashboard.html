@@ -178,16 +178,16 @@
                     <p class="panel-sub">Click any medicine row for AI substitute &amp; clinical analysis</p>
                   </div>
                   <div class="toolbar-actions">
-                    <input type="search" id="searchInput" class="search-box" placeholder="Search medicine (Press /)..." />
+                    <input type="search" id="searchInput" aria-label="Search medicine inventory" class="search-box" placeholder="Search medicine (Press /)..." />
                     <button id="clearFilterBtn" class="btn btn-ghost" type="button" style="display:none;">Show All</button>
                     <button id="resetDataBtn" class="btn btn-ghost" type="button">Reset Baseline</button>
                   </div>
                 </div>
 
                 <form id="addMedForm" class="inline-form">
-                  <input type="text" id="medName" placeholder="Drug name (e.g., Zinc Sulfate 20mg)" required />
-                  <input type="number" id="medStock" placeholder="Stock units" min="0" max="100000" required />
-                  <input type="number" id="medDaily" placeholder="Daily burn" min="1" max="10000" required />
+                  <input type="text" id="medName" aria-label="Medicine name" placeholder="Drug name (e.g., Zinc Sulfate 20mg)" required />
+                  <input type="number" id="medStock" aria-label="Current stock units" placeholder="Stock units" min="0" max="100000" required />
+                  <input type="number" id="medDaily" aria-label="Daily consumption rate" placeholder="Daily burn" min="1" max="10000" required />
                   <select id="medCriticality">
                     <option value="1.5">Tier 1: Life-Saving</option>
                     <option value="1.2">Tier 2: Acute Essential</option>
@@ -228,7 +228,7 @@
                 <button type="button" class="pill-btn" data-prompt="Check cold-chain and transit risks">Cold-Chain Audit</button>
               </div>
               <form id="chatForm" class="copilot-input">
-                <input type="text" id="chatInput" placeholder="Ask (e.g., 'What if Oxytocin runs out?')" required />
+                <input type="text" id="chatInput" aria-label="Ask Supply Triage Co-Pilot" placeholder="Ask (e.g., 'What if Oxytocin runs out?')" required />
                 <button type="submit" class="btn btn-primary">Send</button>
               </form>
             </aside>
@@ -265,3 +265,4 @@
   <script src="firebase-auth.js?v=40"></script>
 </body>
 </html>
+
