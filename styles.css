@@ -547,81 +547,42 @@ body.dark-mode .chat-stream {
   border-color: rgba(45, 212, 191, 0.18);
 }
 
+/* Accessibility & Focus Polish */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+summary:focus-visible {
+  outline: 2px solid #2dd4bf;
+  outline-offset: 2px;
+}
+
 /* =========================================================
-   SINGLE-SOURCE CLEAN LAYOUT, THEME & CONTROLS (V64)
+   FINAL ENTERPRISE UI & ACCESSIBILITY POLISH
    ========================================================= */
 :root {
-  --bg-page: #070c18;
-  --bg-sidebar: #0b1222;
-  --bg-surface: rgba(15, 23, 42, 0.82);
-  --bg-surface-hover: rgba(23, 35, 62, 0.94);
-  --line-soft: rgba(148, 163, 184, 0.16);
-  --line-active: rgba(34, 211, 238, 0.42);
-  --ink-primary: #f8fafc;
-  --ink-muted: #94a3b8;
-  --accent-main: #22d3ee;
-  --accent-secondary: #818cf8;
+  --focus-ring: #2dd4bf;
+  --surface-elevated: rgba(15, 23, 42, 0.78);
+  --border-subtle: rgba(148, 163, 184, 0.18);
 }
 
 html {
   scroll-behavior: smooth;
 }
 
-body.dark-mode {
-  background-color: var(--bg-page);
-  background-image:
-    radial-gradient(circle at 15% 10%, rgba(34, 211, 238, 0.09), transparent 36%),
-    radial-gradient(circle at 88% 15%, rgba(129, 140, 248, 0.11), transparent 40%);
-  color: var(--ink-primary);
+body {
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
 }
 
-/* Fix vertical stretch & empty top gap inside dashboard/sidebar layout */
-.app-layout,
-.dashboard-shell,
-.main-shell {
-  display: flex;
-  align-items: flex-start;
-  min-height: 100vh;
-}
-
-.sidebar,
-aside.sidebar {
-  width: 260px;
-  min-width: 240px;
-  flex-shrink: 0;
-  align-self: flex-start;
-  background: var(--bg-sidebar);
-  border-right: 1px solid var(--line-soft);
-  padding: 1rem 0.85rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-}
-
-.sidebar > *,
-.sidebar nav,
-.sidebar .nav-list {
-  margin-top: 0;
-  margin-bottom: 0;
-}
-
-.main-content,
-.dashboard-main,
-main.main-content {
-  flex: 1;
-  min-width: 0;
-  padding-top: 1.25rem;
-}
-
-/* Skip link & accessible focus */
 .skip-link {
   position: absolute;
   left: -9999px;
   top: 0;
   z-index: 9999;
-  background: #0891b2;
+  background: #0d9488;
   color: #ffffff;
-  padding: 0.6rem 1rem;
+  padding: 0.65rem 1.1rem;
   border-radius: 0 0 8px 0;
   font-weight: 600;
   text-decoration: none;
@@ -631,133 +592,34 @@ main.main-content {
   left: 0;
 }
 
-:focus-visible {
-  outline: 2px solid var(--accent-main);
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+summary:focus-visible,
+[role="button"]:focus-visible {
+  outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
 
-/* Clean cards & buttons */
 .glass-card,
 .panel,
-.kpi-card,
-.preview-frame,
-.strip-card {
-  background: var(--bg-surface);
-  border: 1px solid var(--line-soft);
-  border-radius: 14px;
-  transition: border-color 0.18s ease, background-color 0.18s ease, transform 0.18s ease;
+.kpi-card {
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .glass-card:hover,
-.panel:hover,
-.kpi-card:hover,
-.preview-frame:hover {
-  background: var(--bg-surface-hover);
-  border-color: var(--line-active);
+.panel:hover {
+  border-color: rgba(45, 212, 191, 0.32);
 }
 
-.btn-primary,
-.btn-hero {
-  background: linear-gradient(135deg, #06b6d4, #6366f1);
-  color: #ffffff;
-  border: 1px solid rgba(165, 243, 252, 0.3);
+.btn {
+  transition: transform 0.16s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-.gradient-text {
-  background: linear-gradient(135deg, #67e8f9 0%, #a5b4fc 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
-/* Range Slider */
-.control-slider-group {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.32rem 0.65rem;
-  border-radius: 9px;
-  background: rgba(15, 23, 42, 0.85);
-  border: 1px solid var(--line-soft);
-  font-size: 0.84rem;
-}
-
-.control-slider-group input[type="range"] {
-  accent-color: var(--accent-main);
-  width: 105px;
-  cursor: pointer;
-}
-
-/* Triple-Dot (⋮) Menu */
-.kebab-wrapper {
-  position: relative;
-  display: inline-block;
-}
-
-.kebab-btn {
-  width: 32px;
-  height: 32px;
-  border-radius: 8px;
-  background: rgba(148, 163, 184, 0.12);
-  border: 1px solid var(--line-soft);
-  color: var(--ink-primary);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-}
-
-.kebab-btn:hover {
-  background: rgba(34, 211, 238, 0.16);
-  border-color: var(--line-active);
-}
-
-.kebab-menu {
-  position: absolute;
-  right: 0;
-  top: calc(100% + 6px);
-  min-width: 180px;
-  background: #0b1222;
-  border: 1px solid var(--line-active);
-  border-radius: 10px;
-  padding: 0.35rem;
-  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.55);
-  display: none;
-  flex-direction: column;
-  gap: 0.2rem;
-  z-index: 60;
-}
-
-.kebab-menu.open {
-  display: flex;
-}
-
-.kebab-item {
-  background: transparent;
-  border: none;
-  color: var(--ink-primary);
-  text-align: left;
-  padding: 0.45rem 0.65rem;
-  border-radius: 7px;
-  cursor: pointer;
-  font-size: 0.84rem;
-}
-
-.kebab-item:hover {
-  background: rgba(34, 211, 238, 0.15);
-}
-
-@media (max-width: 860px) {
-  .app-layout,
-  .dashboard-shell,
-  .main-shell {
-    flex-direction: column;
-  }
-  .sidebar,
-  aside.sidebar {
-    width: 100%;
-    border-right: none;
-    border-bottom: 1px solid var(--line-soft);
-  }
+.btn:active {
+  transform: scale(0.985);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -767,7 +629,180 @@ main.main-content {
   *,
   *::before,
   *::after {
-    animation: none !important;
-    transition: none !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }
+
+/* =========================================================
+   MODERN HEALTHTECH SAAS VISUAL UPGRADE (v60)
+   ========================================================= */
+:root {
+  --bg-deep: #060b14;
+  --surface-card: rgba(13, 21, 36, 0.72);
+  --surface-card-hover: rgba(17, 28, 48, 0.86);
+  --border-hairline: rgba(148, 163, 184, 0.14);
+  --border-glow: rgba(45, 212, 191, 0.38);
+  --teal-primary: #14b8a6;
+  --teal-bright: #2dd4bf;
+  --shadow-elevated: 0 20px 45px -15px rgba(2, 6, 23, 0.75);
+}
+
+body.dark-mode {
+  background-color: var(--bg-deep);
+  background-image:
+    radial-gradient(circle at 15% 12%, rgba(20, 184, 166, 0.14), transparent 36%),
+    radial-gradient(circle at 85% 18%, rgba(56, 189, 248, 0.10), transparent 38%),
+    radial-gradient(circle at 50% 90%, rgba(16, 185, 129, 0.08), transparent 45%);
+}
+
+/* Navbar glass pill refinement */
+.landing-nav {
+  background: rgba(10, 17, 30, 0.72);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--border-hairline);
+  box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.65);
+  border-radius: 16px;
+}
+
+/* Hero typography & spacing */
+.hero-title {
+  letter-spacing: -0.03em;
+  line-height: 1.08;
+}
+
+.gradient-text {
+  background: linear-gradient(135deg, #5eead4 0%, #2dd4bf 45%, #38bdf8 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Crisp glass cards across Landing & Dashboard */
+.glass-card,
+.preview-frame,
+.panel,
+.kpi-card,
+.auth-card {
+  background: var(--surface-card);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--border-hairline);
+  box-shadow: var(--shadow-elevated);
+  border-radius: 16px;
+}
+
+.glass-card:hover,
+.preview-frame:hover,
+.panel:hover,
+.kpi-card:hover {
+  background: var(--surface-card-hover);
+  border-color: var(--border-glow);
+  transform: translateY(-2px);
+}
+
+/* Refined buttons */
+.btn-primary,
+.btn-hero {
+  background: linear-gradient(135deg, #14b8a6 0%, #0d9488 100%);
+  color: #ffffff;
+  border: 1px solid rgba(94, 234, 212, 0.35);
+  box-shadow: 0 8px 24px -6px rgba(20, 184, 166, 0.5);
+  font-weight: 600;
+}
+
+.btn-primary:hover,
+.btn-hero:hover {
+  background: linear-gradient(135deg, #2dd4bf 0%, #14b8a6 100%);
+  box-shadow: 0 12px 28px -6px rgba(45, 212, 191, 0.6);
+  transform: translateY(-1px);
+}
+
+.btn-white-pill {
+  background: rgba(255, 255, 255, 0.95);
+  color: #0f172a;
+  font-weight: 600;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  box-shadow: 0 8px 22px -8px rgba(255, 255, 255, 0.35);
+}
+
+.btn-white-pill:hover {
+  background: #ffffff;
+  transform: translateY(-1px);
+}
+
+.btn-glass-sm {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border-hairline);
+  color: #e2e8f0;
+}
+
+.btn-glass-sm:hover {
+  background: rgba(45, 212, 191, 0.12);
+  border-color: var(--border-glow);
+  color: #ffffff;
+}
+
+/* Metrics ribbon on landing page */
+.impact-metrics-bar {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 1rem;
+  max-width: 1180px;
+  margin: 0 auto 2.5rem auto;
+  padding: 0 1.25rem;
+}
+
+.impact-metric-pill {
+  background: rgba(13, 21, 36, 0.65);
+  border: 1px solid var(--border-hairline);
+  border-radius: 14px;
+  padding: 1rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.impact-metric-pill strong {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 1.35rem;
+  color: #2dd4bf;
+}
+
+.impact-metric-pill span {
+  font-size: 0.82rem;
+  color: #94a3b8;
+}
+
+/* Dashboard table & sidebar polish */
+.sidebar {
+  background: rgba(8, 14, 26, 0.88);
+  border-right: 1px solid var(--border-hairline);
+}
+
+table tbody tr {
+  transition: background-color 0.15s ease;
+}
+
+table tbody tr:hover {
+  background: rgba(45, 212, 191, 0.06);
+}
+
+/* ---- Visual refresh: calm clinical command centre ---- */
+body.dark-mode { background:#081c24; }
+.bg-canvas .orb, .bg-canvas .grid-overlay { display:none; }
+.hero-split { align-items:center; gap:3.5rem; padding-block:3.5rem; }
+.hero-title { font-size:clamp(2.3rem,4.6vw,4rem); line-height:1.08; letter-spacing:-.025em; text-transform:none; text-wrap:balance; }
+.hero-sub { max-width:56ch; font-size:1.08rem; line-height:1.7; }
+.preview-frame { border:1px solid #2dd4bf55; box-shadow:0 30px 80px -30px #2dd4bf66; transition:transform .2s; }
+.preview-frame:hover, .preview-frame:focus-visible { transform:translateY(-4px); }
+.strip-card { border-top:3px solid #2dd4bf; }
+.kpi-card { border-left:4px solid #64748b; }
+.kpi-card[data-filter="critical"] { border-left-color:#f87171; }
+.kpi-card[data-filter="warning"] { border-left-color:#fbbf24; }
+.kpi-card[data-filter="optimal"] { border-left-color:#2dd4bf; }
+.kpi-num { font-size:2.5rem; }
+:focus-visible { outline:3px solid #38bdf8; outline-offset:3px; }
+@media (max-width:800px) { .hero-split { grid-template-columns:1fr; gap:2rem; } .landing-nav, .landing-links { flex-wrap:wrap; } }
+@media (prefers-reduced-motion:reduce) { *, *::before, *::after { animation:none!important; transition:none!important; scroll-behavior:auto!important; } }
