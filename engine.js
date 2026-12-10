@@ -1,4 +1,4 @@
-﻿const CONTEXT_PROFILES = {
+const CONTEXT_PROFILES = {
   rural_monsoon: {
     label: "Rural PHC — Monsoon Surge (+35% Burn, 5d Lead)",
     demandMultiplier: 1.35,
@@ -25,12 +25,44 @@ function sanitizeText(str) {
   }[c]));
 }
 
+/** Holt's linear exponential smoothing: next-day demand from a usage history. */
+function holtForecast(history, alpha = 0.5, beta = 0.3) {
+  let level = history[0];
+  let trend = history[1] - history[0];
+  for (const value of history.slice(1)) {
+    const previous = level;
+    level = alpha * value + (1 - alpha) * (level + trend);
+    trend = beta * (level - previous) + (1 - beta) * trend;
+  }
+  return Math.max(0, level + trend);
+}
+
+/** Safety stock = Z(95%) x demand deviation x sqrt(lead time) x criticality. */
+function safetyStock(history, leadTimeDays, criticality = 1) {
+  const mean = history.reduce((a, b) => a + b, 0) / history.length;
+  const variance = history.reduce((a, b) => a + (b - mean) ** 2, 0) / history.length;
+  return Math.ceil(1.65 * Math.sqrt(variance * leadTimeDays) * criticality);
+}
+
+/** Build CSV text, quoting cells and neutralising spreadsheet formulas. */
+function toCsv(rows) {
+  const cell = (v) => {
+    const s = String(v);
+    const safe = /^[=+\-@\t\r]/.test(s) ? `'${s}` : s;
+    return `"${safe.replace(/"/g, '""')}"`;
+  };
+  return rows.map((r) => r.map(cell).join(",")).join("\n");
+}
+
 function evaluateMedicine(med, contextKey = "rural_monsoon", extraSurgePct = 0) {
   const ctx = CONTEXT_PROFILES[contextKey] || CONTEXT_PROFILES.urban_peri;
   const surgeFactor = 1 + (Number(extraSurgePct) || 0) / 100;
-  const adjustedDaily = Math.max(1, Math.round(med.dailyUsage * ctx.demandMultiplier * surgeFactor * 10) / 10);
+  const hasHistory = Array.isArray(med.history) && med.history.length > 1;
+  const baseDaily = hasHistory ? holtForecast(med.history) : med.dailyUsage;
+  const buffer = hasHistory ? safetyStock(med.history, ctx.leadTimeDays, med.criticality) : 0;
+  const adjustedDaily = Math.max(1, Math.round(baseDaily * ctx.demandMultiplier * surgeFactor * 10) / 10);
   const daysLeft = Math.round((med.stock / adjustedDaily) * 10) / 10;
-  const reorderPointDays = ctx.leadTimeDays + (med.criticality >= 1.5 ? 3 : 2);
+  const reorderPointDays = ctx.leadTimeDays + (med.criticality >= 1.5 ? 3 : 2) + buffer / adjustedDaily;
   const recommendedOrderQty = Math.ceil(adjustedDaily * (ctx.leadTimeDays + 10));
   const unitCost = med.unitCost || 12;
 
@@ -159,6 +191,9 @@ if (typeof module !== "undefined" && module.exports) {
     evaluateMedicine,
     calculateResilienceScore,
     generateAssistantReply,
-    sanitizeText
+    sanitizeText,
+    holtForecast,
+    safetyStock,
+    toCsv
   };
 }

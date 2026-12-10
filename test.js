@@ -1,4 +1,4 @@
-﻿const assert = require("assert");
+const assert = require("assert");
 const { evaluateMedicine, calculateResilienceScore, generateAssistantReply, sanitizeText } = require("./engine.js");
 
 const ors = evaluateMedicine({ name: "ORS", stock: 100, dailyUsage: 40, criticality: 1.5 }, "rural_monsoon");
@@ -18,3 +18,10 @@ assert.ok(surgeReply.includes("+50%"));
 assert.strictEqual(sanitizeText("<img src=x onerror=alert(1)>"), "&lt;img src=x onerror=alert(1)&gt;");
 
 console.log("All MedGuard AI Pro unit tests passed!");
+
+const { holtForecast, safetyStock, toCsv } = require("./engine.js");
+assert.ok(holtForecast([10, 12, 14, 16]) > 16);
+assert.strictEqual(safetyStock([5, 5, 5], 5, 1.5), 0);
+assert.strictEqual(toCsv([["=1+1", 'a,"b"']]), `"'=1+1","a,""b"""`);
+assert.strictEqual(calculateResilienceScore([]), 100);
+console.log("Forecast and CSV safety tests passed!");

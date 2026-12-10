@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=60" />
+  <link rel="stylesheet" href="styles.css?v=61" />
 </head>
 <body class="dark-mode">
   <a href="#mainContent" class="skip-link">Skip to main content</a>
@@ -49,11 +49,9 @@
         <div class="hero-badge">
           <span class="pulse-dot"></span> LIVE DEMO &bull; OPEN SOURCE &bull; FIRESTORE CLOUD
         </div>
-        <h1 class="hero-title">
-          ELIMINATE ESSENTIAL DRUG STOCKOUTS <span class="gradient-text">BEFORE PATIENTS ARRIVE.</span>
-        </h1>
+        <h1 class="hero-title">Know a medicine will run out before the patient does.</h1>
         <p class="hero-sub">
-          Enterprise forecasting powered by <strong>Holt-Winters Exponential Smoothing</strong>, <strong>Z-Score Dynamic Safety Buffers</strong>, and real-time <strong>Firestore Multi-Clinic Sync</strong> for rural Primary Health Centers.
+          Demand forecasting with <strong>Holt’s linear smoothing</strong>, <strong>Z-Score Dynamic Safety Buffers</strong>, and real-time <strong>Firestore Multi-Clinic Sync</strong> for rural Primary Health Centers.
         </p>
         <div class="hero-actions">
           <a href="login.html" class="btn btn-hero" style="text-decoration:none;">Sign In with Google / Email</a>
@@ -111,7 +109,7 @@
       </div>
       <div class="impact-metric-pill">
         <strong>14-Day</strong>
-        <span>Holt-Winters Depletion Telemetry</span>
+        <span>Holt’s linear Depletion Telemetry</span>
       </div>
       <div class="impact-metric-pill">
         <strong>Z-Score ROP</strong>
@@ -124,22 +122,18 @@
     </div>
     <section id="howItWorks" class="feature-strip-grid">
       <article class="glass-card strip-card">
-        <span class="strip-num mono">01</span>
         <h3>Context-Aware Forecasting</h3>
-        <p>Holt-Winters Exponential Smoothing with Monsoon Surge (+35% burn) &amp; Hill Terrain buffers.</p>
+        <p>Holt’s linear smoothing with Monsoon Surge (+35% burn) &amp; Hill Terrain buffers.</p>
       </article>
       <article class="glass-card strip-card">
-        <span class="strip-num mono">02</span>
         <h3>Z-Score Dynamic Safety Stock</h3>
         <p>Multi-tier statistical lead-time buffer protection for critical biologics &amp; emergency drugs.</p>
       </article>
       <article class="glass-card strip-card">
-        <span class="strip-num mono">03</span>
         <h3>Autonomous CHC Lateral Pull</h3>
         <p>1-Click peer-to-peer rebalancing (&lt;3h transit) from neighboring Block CHC hubs.</p>
       </article>
       <article class="glass-card strip-card">
-        <span class="strip-num mono">04</span>
         <h3>Firebase &amp; Firestore Cloud Sync</h3>
         <p>Real-time multi-clinic district telemetry + zero-login Instant Guest Demo mode.</p>
       </article>
@@ -188,7 +182,8 @@
           </div>
         </div>
       </div>
-    </section></main>`r`n    <footer class="landing-footer" role="contentinfo">
+    </section></main>
+    <footer class="landing-footer" role="contentinfo">
       <p>MedGuard AI &bull; Last-Mile Healthcare Supply OS &bull; Firebase Auth + Firestore</p>
     </footer>
   </div>
@@ -196,7 +191,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="firebase-auth.js?v=60"></script>
+  <script src="firebase-auth.js?v=61"></script>
   <script>
     (function () {
       const themeBtn = document.getElementById("landingThemeBtn");

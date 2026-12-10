@@ -1,4 +1,4 @@
-﻿# MedGuard AI — Predictive Last-Mile Essential Medicine Stockout Prevention
+# MedGuard AI — Predictive Last-Mile Essential Medicine Stockout Prevention
 
 ## Live Demo
 Deployed Application: https://tasadduque2004.github.io/meedicare/

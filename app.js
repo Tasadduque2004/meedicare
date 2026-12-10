@@ -1,12 +1,12 @@
-﻿const STORAGE_KEY = "medguard_enterprise_v18";
+const STORAGE_KEY = "medguard_enterprise_v19";
 
 const DEFAULT_FACILITIES = {
   "PHC-Rampur": [
-    { id: 1, name: "ORS Sachets (WHO Formula)", stock: 140, dailyUsage: 45, criticality: 1.5, unitCost: 6, coldChain: false, substitute: "Zinc 20mg + Homemade Sugar-Salt Solution" },
-    { id: 2, name: "Amoxicillin 250mg Suspension", stock: 38, dailyUsage: 12, criticality: 1.5, unitCost: 34, coldChain: false, substitute: "Azithromycin Pediatric Suspension" },
-    { id: 3, name: "Oxytocin 10 IU Injection", stock: 22, dailyUsage: 4, criticality: 1.5, unitCost: 28, coldChain: true, substitute: "Misoprostol 600mcg Oral (PPH Protocol)" },
-    { id: 4, name: "Paracetamol 500mg Tablets", stock: 950, dailyUsage: 80, criticality: 1.0, unitCost: 2, coldChain: false, substitute: "Ibuprofen 400mg (non-dengue cases)" },
-    { id: 5, name: "Insulin Human Regular", stock: 18, dailyUsage: 3, criticality: 1.5, unitCost: 145, coldChain: true, substitute: "Refer to District Cold-Chain Unit" }
+    { id: 1, history: [36,39,41,43,45], name: "ORS Sachets (WHO Formula)", stock: 140, dailyUsage: 45, criticality: 1.5, unitCost: 6, coldChain: false, substitute: "Zinc 20mg + Homemade Sugar-Salt Solution" },
+    { id: 2, history: [9,10,11,12,12], name: "Amoxicillin 250mg Suspension", stock: 38, dailyUsage: 12, criticality: 1.5, unitCost: 34, coldChain: false, substitute: "Azithromycin Pediatric Suspension" },
+    { id: 3, history: [4,3,4,5,4], name: "Oxytocin 10 IU Injection", stock: 22, dailyUsage: 4, criticality: 1.5, unitCost: 28, coldChain: true, substitute: "Misoprostol 600mcg Oral (PPH Protocol)" },
+    { id: 4, history: [78,82,79,81,80], name: "Paracetamol 500mg Tablets", stock: 950, dailyUsage: 80, criticality: 1.0, unitCost: 2, coldChain: false, substitute: "Ibuprofen 400mg (non-dengue cases)" },
+    { id: 5, history: [3,3,2,3,3], name: "Insulin Human Regular", stock: 18, dailyUsage: 3, criticality: 1.5, unitCost: 145, coldChain: true, substitute: "Refer to District Cold-Chain Unit" }
   ],
   "CHC-Block-HQ": [
     { id: 11, name: "ORS Sachets (WHO Formula)", stock: 1250, dailyUsage: 50, criticality: 1.5, unitCost: 6, coldChain: false, substitute: "Zinc + ORS" },
@@ -20,7 +20,11 @@ const DEFAULT_FACILITIES = {
   ]
 };
 
-let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || {
+function loadState() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY)); } catch { return null; }
+}
+
+let state = loadState() || {
   facilities: structuredClone(DEFAULT_FACILITIES),
   audit: ["System initialized with Holt-Winters + Z-score predictive safety buffers."]
 };
@@ -369,7 +373,7 @@ function renderAll() {
           const pct = Math.min(100, Math.round((m.daysLeft / 14) * 100));
           const fillCol = m.status === "critical" ? "#dc2626" : m.status === "warning" ? "#d97706" : "#059669";
           return `
-          <tr class="med-row" data-inspect-med="${sanitizeText(m.name)}" title="Click row for AI clinical & substitute briefing">
+          <tr class="med-row" tabindex="0" data-inspect-med="${sanitizeText(m.name)}" title="Click row for AI clinical & substitute briefing">
             <td><strong>${sanitizeText(m.name)}</strong>${m.coldChain ? " ❄️" : ""}</td>
             <td class="mono"><strong>${m.stock}</strong> <span style="color:var(--muted);font-size:0.75rem;">(ROP ${Math.ceil(m.adjustedDaily * m.reorderPointDays)})</span></td>
             <td class="mono">${m.adjustedDaily}/d</td>
@@ -548,7 +552,7 @@ document.addEventListener("click", (e) => {
       ["Facility", "Medicine", "Current Stock", "Adjusted Burn", "Days Left", "Status", "Order Qty", "Est Cost (INR)"],
       ...evaluated.map((m) => [clinic, m.name, m.stock, m.adjustedDaily, m.daysLeft, m.status.toUpperCase(), m.recommendedOrderQty, m.estOrderCost])
     ];
-    const csv = rows.map((r) => r.join(",")).join("\n");
+    const csv = toCsv(rows);
     const link = document.createElement("a");
     link.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
     link.download = `MedGuard_Indent_${clinic}_${ctxKey}.csv`;
@@ -680,191 +684,12 @@ document.addEventListener("keydown", (e) => {
 renderAll();
 appendMessage("MedGuard AI Co-Pilot ready. Drag the top 'Outbreak Surge' slider or click any graph legend pill to isolate depletion curves.", "ai", true);
 
-// =========================================================
-// ROLE-BASED DEMO LOGIN CONTROLLER
-// =========================================================
-function openLoginModal() {
-  const modal = document.getElementById("demoLoginModal");
-  if (modal) modal.classList.remove("hidden-screen");
-}
-
-function closeLoginModal() {
-  const modal = document.getElementById("demoLoginModal");
-  if (modal) modal.classList.add("hidden-screen");
-}
-
-function completeDemoLogin(userName, userRole, targetFacility = "PHC-Rampur") {
-  const initials = userName
-    .split(" ")
-    .map((w) => w[0])
-    .join("")
-    .toUpperCase()
-    .slice(0, 2);
-
-  const avatarEl = document.getElementById("userAvatar");
-  const nameEl = document.getElementById("activeUserName");
-  const roleEl = document.getElementById("activeUserRole");
-  if (avatarEl) avatarEl.textContent = initials || "MD";
-  if (nameEl) nameEl.textContent = userName;
-  if (roleEl) roleEl.textContent = userRole;
-
-  closeLoginModal();
-  openCommandCenter();
-  switchFacility(targetFacility);
-  logAudit(`Authenticated session: ${userName} (${userRole}) at ${targetFacility}.`);
-  showToast(`Signed in as ${userName} (${userRole})`);
-}
-
-// Override Get Started buttons to open Role Login Modal first
-document.addEventListener("click", (e) => {
-  if (e.target.closest(".launch-app-btn") || e.target.closest("#switchRoleBtn")) {
-    e.preventDefault();
-    e.stopImmediatePropagation();
-    openLoginModal();
-    return;
-  }
-
-  if (e.target.closest("#closeLoginModalBtn") || e.target.id === "demoLoginModal") {
-    closeLoginModal();
-    return;
-  }
-
-  const roleBtn = e.target.closest(".role-card");
-  if (roleBtn) {
-    completeDemoLogin(
-      roleBtn.getAttribute("data-demo-user"),
-      roleBtn.getAttribute("data-demo-role"),
-      roleBtn.getAttribute("data-demo-facility")
-    );
-  }
-}, true);
-
-const customLoginForm = document.getElementById("customLoginForm");
-if (customLoginForm) {
-  customLoginForm.addEventListener("submit", (e) => {
-    e.preventDefault();
-    const name = document.getElementById("loginNameInput").value.trim() || "Evaluator Guest";
-    const role = document.getElementById("loginRoleSelect").value;
-    completeDemoLogin(name, role, "PHC-Rampur");
-  });
-}
-
-
-
-
-// =========================================================
-// BROWSER HISTORY ROUTER (MULTI-STEP NAVIGATION & SAFE BACK)
-// =========================================================
-const VIEW_HASH_MAP = {
-  dashboardView: "dashboard",
-  networkView: "network",
-  auditView: "audit"
-};
-
-const HASH_VIEW_MAP = {
-  dashboard: { id: "dashboardView", title: "Command Dashboard" },
-  network: { id: "networkView", title: "District Hub Network" },
-  audit: { id: "auditView", title: "Procurement & Audit Log" }
-};
-
-let isPoppingHistory = false;
-
-function pushAppRoute(routeHash) {
-  if (isPoppingHistory) return;
-  const cleanHash = routeHash.startsWith("#") ? routeHash : `#${routeHash}`;
-  if (window.location.hash !== cleanHash) {
-    history.pushState({ route: cleanHash }, "", cleanHash);
-  }
-}
-
-// Wrap openCommandCenter so opening Dashboard pushes #dashboard to history
-const _origOpenCommandCenter = openCommandCenter;
-openCommandCenter = function (skipPush = false) {
-  _origOpenCommandCenter();
-  if (!skipPush) pushAppRoute(`#dashboard/${state.activeClinic}`);
-};
-
-// Wrap showLandingScreen so returning to Home pushes #home to history
-const _origShowLandingScreen = showLandingScreen;
-showLandingScreen = function (skipPush = false) {
-  _origShowLandingScreen();
-  if (!skipPush) pushAppRoute("#home");
-};
-
-// Wrap switchView so clicking Dashboard / Network / Audit pushes new history entry
-const _origSwitchView = switchView;
-switchView = function (viewId, titleText, skipPush = false) {
-  _origSwitchView(viewId, titleText);
-  if (!skipPush) {
-    const slug = VIEW_HASH_MAP[viewId] || "dashboard";
-    pushAppRoute(`#${slug}/${state.activeClinic}`);
-  }
-};
-
-// Wrap switchFacility so switching clinics (PHC / CHC / HQ) pushes history entry
-const _origSwitchFacility = switchFacility;
-switchFacility = function (clinicId, skipPush = false) {
-  _origSwitchFacility(clinicId);
-  if (!skipPush) {
-    const activeBtn = document.querySelector(".nav-item.active");
-    const slug = activeBtn ? (VIEW_HASH_MAP[activeBtn.getAttribute("data-view")] || "dashboard") : "dashboard";
-    pushAppRoute(`#${slug}/${clinicId}`);
-  }
-};
-
-// Also push #login when Auth Modal opens so Back button closes the modal cleanly
-if (typeof openAuthModal === "function") {
-  const _origOpenAuthModal = openAuthModal;
-  openAuthModal = function () {
-    _origOpenAuthModal();
-    pushAppRoute("#login");
-  };
-}
-
-// Handle Browser Back / Forward Button (popstate)
-window.addEventListener("popstate", () => {
-  isPoppingHistory = true;
-  try {
-    const raw = (window.location.hash || "#home").replace(/^#/, "");
-    const [section, clinicSlug] = raw.split("/");
-    const authModal = document.getElementById("authModal");
-
-    if (section === "login") {
-      if (authModal) authModal.classList.remove("hidden-screen");
-      return;
-    }
-
-    if (authModal && !authModal.classList.contains("hidden-screen")) {
-      authModal.classList.add("hidden-screen");
-    }
-
-    if (!section || section === "home") {
-      _origShowLandingScreen();
-      return;
-    }
-
-    // Otherwise restore Command Center + exact tab + exact clinic
-    _origOpenCommandCenter();
-    if (clinicSlug && state.facilities[clinicSlug] && state.activeClinic !== clinicSlug) {
-      _origSwitchFacility(clinicSlug);
-    }
-    const targetView = HASH_VIEW_MAP[section] || HASH_VIEW_MAP.dashboard;
-    _origSwitchView(targetView.id, targetView.title);
-  } finally {
-    isPoppingHistory = false;
-  }
+// Enter/Space activate custom controls for keyboard users.
+document.addEventListener("keydown", (e) => {
+  const el = e.target.closest('[role="button"], tr[data-inspect-med], .map-node');
+  if (!el || el !== e.target || (e.key !== "Enter" && e.key !== " ")) return;
+  e.preventDefault();
+  el.dispatchEvent(new MouseEvent("click", { bubbles: true }));
 });
 
-// Initialize clean base history entry on first load so Back never exits immediately
-if (!window.location.hash) {
-  history.replaceState({ route: "#home" }, "", "#home");
-}
-
-/* MEDGUARD_SAFE_GUARDS_V50 */
-(function () {
-  window.addEventListener("error", function (event) {
-    if (event && event.message) {
-      console.warn("Handled runtime guard:", event.message);
-    }
-  });
-})();
+document.getElementById("printReportBtn").addEventListener("click", () => window.print());

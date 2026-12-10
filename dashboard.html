@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=60" />
+  <link rel="stylesheet" href="styles.css?v=61" />
 </head>
 <body class="dark-mode">
   <a href="#mainContent" class="skip-link">Skip to main content</a>
@@ -125,7 +125,7 @@
                 <div id="chartLegendBar" class="chart-legend-interactive"></div>
               </div>
               <div class="canvas-box">
-                <canvas id="forecastCanvas" width="720" height="245"></canvas>
+                <canvas id="forecastCanvas" width="720" height="245" role="img" aria-label="14-day stock forecast chart. The same values are listed in the inventory table."></canvas>
                 <div id="chartTooltip" class="chart-tooltip"></div>
               </div>
             </section>
@@ -150,17 +150,17 @@
                 <circle id="dispatchPulse" r="6" fill="#2dd4bf" stroke="#0f172a" stroke-width="2" opacity="0">
                   <animateMotion id="dispatchAnim" dur="1.4s" repeatCount="2" path="M 185 95 Q 250 135 305 150" begin="indefinite" />
                 </circle>
-                <g class="map-node" data-switch-clinic="District-Depot" transform="translate(55,45)" style="cursor:pointer;">
+                <g class="map-node" tabindex="0" role="button" data-switch-clinic="District-Depot" transform="translate(55,45)" style="cursor:pointer;">
                   <circle r="17" fill="#0f172a" stroke="#14b8a6" stroke-width="3"/>
                   <text y="4" text-anchor="middle" fill="#fff" font-size="10" font-weight="bold">HQ</text>
                   <text y="31" text-anchor="middle" fill="currentColor" font-size="10" font-weight="700">District Depot</text>
                 </g>
-                <g class="map-node" data-switch-clinic="CHC-Block-HQ" transform="translate(185,95)" style="cursor:pointer;">
+                <g class="map-node" tabindex="0" role="button" data-switch-clinic="CHC-Block-HQ" transform="translate(185,95)" style="cursor:pointer;">
                   <circle r="19" fill="#0d9488" stroke="#ccfbf1" stroke-width="3"/>
                   <text y="4" text-anchor="middle" fill="#fff" font-size="10" font-weight="bold">CHC</text>
                   <text y="33" text-anchor="middle" fill="currentColor" font-size="10" font-weight="700">Block Hub (3h)</text>
                 </g>
-                <g class="map-node" data-switch-clinic="PHC-Rampur" transform="translate(305,150)" style="cursor:pointer;">
+                <g class="map-node" tabindex="0" role="button" data-switch-clinic="PHC-Rampur" transform="translate(305,150)" style="cursor:pointer;">
                   <circle id="targetNodeCircle" r="19" fill="#dc2626" stroke="#fee2e2" stroke-width="3"/>
                   <text y="4" text-anchor="middle" fill="#fff" font-size="10" font-weight="bold">PHC</text>
                   <text y="31" text-anchor="middle" fill="currentColor" font-size="10" font-weight="700">PHC Rampur</text>
@@ -189,7 +189,7 @@
                   <input type="text" id="medName" aria-label="Medicine name" placeholder="Drug name (e.g., Zinc Sulfate 20mg)" required />
                   <input type="number" id="medStock" aria-label="Current stock units" placeholder="Stock units" min="0" max="100000" required />
                   <input type="number" id="medDaily" aria-label="Daily consumption rate" placeholder="Daily burn" min="1" max="10000" required />
-                  <select id="medCriticality">
+                  <select id="medCriticality" aria-label="Criticality tier">
                     <option value="1.5">Tier 1: Life-Saving</option>
                     <option value="1.2">Tier 2: Acute Essential</option>
                     <option value="1.0">Tier 3: Routine Care</option>
@@ -247,7 +247,7 @@
           <section class="panel">
             <div class="panel-header">
               <div><h2>Supply Chain Decision &amp; Transfer Audit Trail</h2><p class="panel-sub">Timestamped record of lateral pulls, scenario shifts, and procurement indents</p></div>
-              <button id="printReportBtn" class="btn btn-secondary" type="button" onclick="window.print()">Print Official Report</button>
+              <button id="printReportBtn" class="btn btn-secondary" type="button">Print Official Report</button>
             </div>
             <ul id="auditList" class="audit-list"></ul>
           </section>
@@ -261,9 +261,9 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="engine.js?v=60"></script>
-  <script src="app.js?v=60"></script>
-  <script src="firebase-auth.js?v=60"></script>
+  <script src="engine.js?v=61"></script>
+  <script src="app.js?v=61"></script>
+  <script src="firebase-auth.js?v=61"></script>
 </body>
 </html>
 

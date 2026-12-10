@@ -1,4 +1,4 @@
-﻿// =========================================================
+// =========================================================
 // FIREBASE AUTHENTICATION & FIRESTORE CLOUD SYNC MODULE
 // =========================================================
 const FIREBASE_CONFIG = {
@@ -56,9 +56,9 @@ function initFirebaseServices() {
           const displayName = user.displayName || user.email.split("@")[0];
           setSidebarUser(displayName, user.email, "Sign Out");
           updateSyncBadge("Firestore Cloud Active", `Synced: ${user.email}`);
-          await loadInventoryFromFirestore(user.uid);
+          if (typeof renderAll === "function") await loadInventoryFromFirestore(user.uid);
           closeAuthModal();
-          if (window.__REDIRECT_TO_DASHBOARD_ON_AUTH__) { window.location.href = "dashboard.html"; } else if (typeof openCommandCenter === "function") { if (window.__REDIRECT_TO_DASHBOARD_ON_AUTH__) { window.location.href = "dashboard.html"; } else if (typeof openCommandCenter === "function") { if (window.__REDIRECT_TO_DASHBOARD_ON_AUTH__) { window.location.href = "dashboard.html"; } else if (typeof openCommandCenter === "function") { openCommandCenter(); } } }
+          goToDashboard();
         } else {
           setSidebarUser("Guest Evaluator", "Demo Sandbox Mode", "Sign In");
           updateSyncBadge("Edge Demo Sandbox", "Ready for telemetry");
@@ -68,6 +68,15 @@ function initFirebaseServices() {
   } catch (err) {
     console.warn("Firebase init notice:", err.message);
   }
+}
+
+if (typeof showToast !== "function") {
+  window.showToast = (msg) => {
+    const toast = document.getElementById("toast");
+    if (!toast) return;
+    toast.textContent = msg;
+    toast.classList.add("show");
+  };
 }
 
 function showAuthFeedback(msg, isSuccess = false) {
@@ -83,11 +92,18 @@ function clearAuthFeedback() {
   if (box) box.classList.add("hidden-screen");
 }
 
+function goToDashboard() {
+  if (window.__REDIRECT_TO_DASHBOARD_ON_AUTH__) window.location.href = "dashboard.html";
+}
+
 function openAuthModal() {
+  if (!document.getElementById("authModal")) {
+    window.location.href = "login.html";
+    return;
+  }
   clearAuthFeedback();
   const modal = document.getElementById("authModal");
   if (modal) modal.classList.remove("hidden-screen");
-  if (typeof pushAppRoute === "function") pushAppRoute("#login");
 }
 
 function closeAuthModal() {
@@ -120,7 +136,7 @@ function enterGuestDemoMode() {
   setSidebarUser("Guest Evaluator", "No-Login Demo Mode", "Sign In");
   updateSyncBadge("Edge Demo Sandbox", "Local Storage Active");
   closeAuthModal();
-  if (window.__REDIRECT_TO_DASHBOARD_ON_AUTH__) { window.location.href = "dashboard.html"; } else if (typeof openCommandCenter === "function") { if (window.__REDIRECT_TO_DASHBOARD_ON_AUTH__) { window.location.href = "dashboard.html"; } else if (typeof openCommandCenter === "function") { if (window.__REDIRECT_TO_DASHBOARD_ON_AUTH__) { window.location.href = "dashboard.html"; } else if (typeof openCommandCenter === "function") { openCommandCenter(); } } }
+  goToDashboard();
   logAudit("Started instant Guest Demo session (no login required).");
   showToast("Welcome! Exploring in Instant Guest Demo Mode.");
 }
@@ -137,7 +153,7 @@ async function handleSignOutToHome() {
   currentAuthUser = null;
   syncHomeNavbarAuthState(null);
   closeAuthModal();
-  if (window.location.pathname.endsWith("dashboard.html")) { window.location.href = "index.html"; } else if (typeof showLandingScreen === "function") { if (window.location.pathname.endsWith("dashboard.html")) { window.location.href = "index.html"; } else if (typeof showLandingScreen === "function") { if (window.location.pathname.endsWith("dashboard.html")) { window.location.href = "index.html"; } else if (typeof showLandingScreen === "function") { showLandingScreen(true); } } }
+  if (document.getElementById("appScreen")) window.location.href = "index.html";
   history.replaceState({ route: "#home" }, "", "#home");
   window.scrollTo({ top: 0, behavior: "smooth" });
   showToast("Signed out safely. Returned to Home Page.");
@@ -175,17 +191,20 @@ async function loadInventoryFromFirestore(uid) {
   }
 }
 
-const _origSaveState = saveState;
-saveState = function () {
-  _origSaveState();
-  syncInventoryToFirestore();
-};
+// saveState only exists on the dashboard page.
+if (typeof saveState === "function") {
+  const saveLocal = saveState;
+  saveState = function () {
+    saveLocal();
+    syncInventoryToFirestore();
+  };
+}
 
 // Event Listeners
 document.addEventListener("click", async (e) => {
   if (e.target.closest(".resume-dashboard-btn")) {
     e.preventDefault();
-    if (window.__REDIRECT_TO_DASHBOARD_ON_AUTH__) { window.location.href = "dashboard.html"; } else if (typeof openCommandCenter === "function") { if (window.__REDIRECT_TO_DASHBOARD_ON_AUTH__) { window.location.href = "dashboard.html"; } else if (typeof openCommandCenter === "function") { if (window.__REDIRECT_TO_DASHBOARD_ON_AUTH__) { window.location.href = "dashboard.html"; } else if (typeof openCommandCenter === "function") { openCommandCenter(); } } }
+    goToDashboard();
     return;
   }
 
@@ -289,16 +308,3 @@ if (emailAuthForm) {
 }
 
 initFirebaseServices();
-
-
-document.addEventListener("click", function (e) {
-  const demoEl = e.target.closest(".quick-demo-btn");
-  if (!demoEl) return;
-  if (demoEl.tagName === "A" && demoEl.getAttribute("href")) {
-    return;
-  }
-  e.preventDefault();
-  window.location.href = "dashboard.html?demo=1";
-}, { passive: false });
-
-

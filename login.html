@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=60" />
+  <link rel="stylesheet" href="styles.css?v=61" />
 </head>
 <body class="dark-mode">
   <a href="#mainContent" class="skip-link">Skip to main content</a>
@@ -17,7 +17,7 @@
     <div class="grid-overlay"></div>
   </div>
 
-  <div class="landing-screen" style="padding-top:2rem;">
+  <main id="mainContent" class="landing-screen" style="padding-top:2rem;">
     <header class="landing-nav">
       <a href="index.html" class="brand-lockup" style="text-decoration:none;color:inherit;">
         <div class="brand-icon" aria-hidden="true">
@@ -40,7 +40,7 @@
     <div style="max-width:480px;margin:2.5rem auto;">
       <div class="glass-card">
         <span class="section-kicker">MEDGUARD CLOUD ACCESS</span>
-        <h1 style="font-size:1.55rem;margin-bottom:0.35rem;">Sign in to Command Center</h1>
+        <h1 id="authModalTitle" style="font-size:1.55rem;margin-bottom:0.35rem;">Sign in to Command Center</h1>
         <p class="panel-sub" style="margin-bottom:1.15rem;">Sync clinic stock via Firestore or open the live dashboard in Guest Demo mode.</p>
 
         <button type="button" id="googleSignInBtn" class="btn-google">
@@ -56,9 +56,9 @@
         <div class="divider-label"><span>OR WITH EMAIL &amp; PASSWORD</span></div>
         <div id="authFeedback" class="auth-feedback hidden-screen" role="alert"></div>
 
-        <form id="emailAuthForm" class="custom-login-form">
-          <input type="email" id="authEmail" placeholder="Official Email (e.g., doctor@phc.gov.in)" required />
-          <input type="password" id="authPassword" placeholder="Password (min 6 characters)" minlength="6" required />
+        <form method="post" id="emailAuthForm" class="custom-login-form">
+          <input type="email" id="authEmail" aria-label="Email address" autocomplete="email" placeholder="Official Email (e.g., doctor@phc.gov.in)" required />
+          <input type="password" id="authPassword" aria-label="Password" autocomplete="current-password" placeholder="Password (min 6 characters)" minlength="6" required />
           <div class="auth-links-row">
             <button type="button" id="toggleAuthModeBtn" class="text-link-btn">New clinic? Create Account</button>
             <button type="button" id="forgotPasswordBtn" class="text-link-btn">Forgot Password?</button>
@@ -72,7 +72,7 @@
         </a>
       </div>
     </div>
-  </div>
+  </main>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
@@ -82,7 +82,7 @@
   <script>
     window.__REDIRECT_TO_DASHBOARD_ON_AUTH__ = true;
   </script>
-  <script src="firebase-auth.js?v=60"></script>
+  <script src="firebase-auth.js?v=61"></script>
 </body>
 </html>
 
