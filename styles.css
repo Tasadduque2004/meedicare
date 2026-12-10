@@ -806,3 +806,126 @@ body.dark-mode { background:#081c24; }
 :focus-visible { outline:3px solid #38bdf8; outline-offset:3px; }
 @media (max-width:800px) { .hero-split { grid-template-columns:1fr; gap:2rem; } .landing-nav, .landing-links { flex-wrap:wrap; } }
 @media (prefers-reduced-motion:reduce) { *, *::before, *::after { animation:none!important; transition:none!important; scroll-behavior:auto!important; } }
+
+/* === INDIGO VIOLET THEME & CONTROLS V62 === */
+:root {
+  --accent-indigo: #6366f1;
+  --accent-violet: #a78bfa;
+  --accent-cyan: #22d3ee;
+  --focus-ring: #22d3ee;
+}
+
+body.dark-mode {
+  background:
+    radial-gradient(circle at 12% 10%, rgba(99, 102, 241, 0.22), transparent 38%),
+    radial-gradient(circle at 88% 16%, rgba(167, 139, 250, 0.16), transparent 40%),
+    radial-gradient(circle at 50% 92%, rgba(34, 211, 238, 0.11), transparent 45%),
+    #070b19 !important;
+}
+
+.btn-primary,
+.btn-hero {
+  background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%) !important;
+  border-color: rgba(196, 181, 253, 0.4) !important;
+  box-shadow: 0 10px 24px -8px rgba(99, 102, 241, 0.55) !important;
+}
+
+.gradient-text {
+  background: linear-gradient(135deg, #a5b4fc 0%, #c4b5fd 45%, #22d3ee 100%) !important;
+  -webkit-background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+}
+
+.preview-frame,
+.strip-card {
+  border-color: rgba(129, 140, 248, 0.35) !important;
+}
+
+.strip-card {
+  border-top: 3px solid #8b5cf6 !important;
+}
+
+/* Functional Range Sliders */
+.control-slider-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.35rem 0.7rem;
+  border-radius: 10px;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  font-size: 0.85rem;
+}
+
+.control-slider-group input[type="range"] {
+  accent-color: #8b5cf6;
+  cursor: pointer;
+  width: 110px;
+}
+
+/* Triple-Dot (⋮) Menu */
+.kebab-wrapper {
+  position: relative;
+  display: inline-block;
+}
+
+.kebab-btn {
+  background: rgba(148, 163, 184, 0.12);
+  color: #f8fafc;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  border-radius: 8px;
+  width: 32px;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 1.05rem;
+  line-height: 1;
+}
+
+.kebab-btn:hover {
+  background: rgba(139, 92, 246, 0.25);
+  border-color: #a78bfa;
+}
+
+.kebab-menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  min-width: 175px;
+  background: #0f172a;
+  border: 1px solid rgba(167, 139, 250, 0.35);
+  border-radius: 10px;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.55);
+  padding: 0.35rem;
+  z-index: 50;
+  display: none;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.kebab-menu.open {
+  display: flex;
+}
+
+.kebab-item {
+  background: transparent;
+  border: none;
+  color: #e2e8f0;
+  text-align: left;
+  padding: 0.48rem 0.65rem;
+  border-radius: 7px;
+  cursor: pointer;
+  font-size: 0.85rem;
+}
+
+.kebab-item:hover {
+  background: rgba(99, 102, 241, 0.22);
+  color: #ffffff;
+}
+
+:focus-visible {
+  outline: 3px solid #22d3ee;
+  outline-offset: 2px;
+}

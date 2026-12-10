@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=61" />
+  <link rel="stylesheet" href="styles.css?v=62" />
 </head>
 <body class="dark-mode">
   <a href="#mainContent" class="skip-link">Skip to main content</a>
@@ -35,7 +35,21 @@
           <strong id="activeUserName">Guest Evaluator</strong>
           <small id="activeUserRole">Demo Sandbox Mode</small>
         </div>
-        <button type="button" id="authActionSidebarBtn" class="btn-switch-role" title="Sign In or Sign Out">Sign In</button>
+        <button type="button" id="authActionSidebarBtn" class="btn-switch-role" title="Sign In or Sign Out">Sign In
+<div class="control-slider-group">
+  <label for="leadBufferSlider">Buffer:</label>
+  <input type="range" id="leadBufferSlider" min="1" max="14" value="5" aria-label="Lead time buffer days" />
+  <span id="leadBufferValue" class="mono">5d</span>
+</div>
+<div class="kebab-wrapper">
+  <button type="button" id="toolbarKebabBtn" class="kebab-btn" aria-label="More actions" aria-haspopup="menu" aria-expanded="false">&#8942;</button>
+  <div id="toolbarKebabMenu" class="kebab-menu" role="menu" aria-label="Dashboard actions">
+    <button type="button" class="kebab-item" role="menuitem" id="menuAutoResolveBtn">Auto-Resolve Stockouts</button>
+    <button type="button" class="kebab-item" role="menuitem" id="menuExportCsvBtn">Export Indent CSV</button>
+    <button type="button" class="kebab-item" role="menuitem" id="menuResetDemoBtn">Reset Demo State</button>
+  </div>
+</div>
+</button>
       </div>
 
       <div class="sidebar-section">
@@ -261,9 +275,9 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="engine.js?v=61"></script>
-  <script src="app.js?v=61"></script>
-  <script src="firebase-auth.js?v=61"></script>
+  <script src="engine.js?v=62"></script>
+  <script src="app.js?v=62"></script>
+  <script src="firebase-auth.js?v=62"></script>
 </body>
 </html>
 

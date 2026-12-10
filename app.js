@@ -693,3 +693,48 @@ document.addEventListener("keydown", (e) => {
 });
 
 document.getElementById("printReportBtn").addEventListener("click", () => window.print());
+
+/* === SLIDER & KEBAB MENU V62 === */
+(function () {
+  const slider = document.getElementById("leadBufferSlider");
+  const label = document.getElementById("leadBufferValue");
+  if (slider && label) {
+    slider.addEventListener("input", () => {
+      label.textContent = `${slider.value}d`;
+      if (typeof renderAll === "function") renderAll();
+    });
+  }
+
+  const kebabBtn = document.getElementById("toolbarKebabBtn");
+  const kebabMenu = document.getElementById("toolbarKebabMenu");
+  if (kebabBtn && kebabMenu) {
+    const closeMenu = () => {
+      kebabMenu.classList.remove("open");
+      kebabBtn.setAttribute("aria-expanded", "false");
+    };
+
+    kebabBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const willOpen = !kebabMenu.classList.contains("open");
+      kebabMenu.classList.toggle("open", willOpen);
+      kebabBtn.setAttribute("aria-expanded", String(willOpen));
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!kebabMenu.contains(e.target) && e.target !== kebabBtn) closeMenu();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeMenu();
+    });
+
+    const mapAction = (id, targetId) => {
+      const el = document.getElementById(id);
+      const target = document.getElementById(targetId);
+      if (el && target) el.addEventListener("click", () => { target.click(); closeMenu(); });
+    };
+    mapAction("menuAutoResolveBtn", "autoResolveBtn");
+    mapAction("menuExportCsvBtn", "exportCsvBtn");
+    mapAction("menuResetDemoBtn", "resetBaselineBtn");
+  }
+})();
