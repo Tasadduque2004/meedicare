@@ -738,3 +738,52 @@ document.getElementById("printReportBtn").addEventListener("click", () => window
     mapAction("menuResetDemoBtn", "resetBaselineBtn");
   }
 })();
+
+/* === COMPLETE UI INTERACTIONS V63 === */
+(function () {
+  const slider = document.getElementById("leadBufferSlider");
+  const label = document.getElementById("leadBufferValue");
+  if (slider && label) {
+    slider.addEventListener("input", () => {
+      label.textContent = `${slider.value}d`;
+      if (typeof renderAll === "function") renderAll();
+    });
+  }
+
+  const kebabBtn = document.getElementById("toolbarKebabBtn");
+  const kebabMenu = document.getElementById("toolbarKebabMenu");
+  if (kebabBtn && kebabMenu) {
+    const setOpen = (open) => {
+      kebabMenu.classList.toggle("open", open);
+      kebabBtn.setAttribute("aria-expanded", String(open));
+    };
+
+    kebabBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      setOpen(!kebabMenu.classList.contains("open"));
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!kebabMenu.contains(e.target) && e.target !== kebabBtn) setOpen(false);
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") setOpen(false);
+    });
+
+    const bindAction = (menuId, btnId) => {
+      const menuEl = document.getElementById(menuId);
+      const btnEl = document.getElementById(btnId);
+      if (menuEl && btnEl) {
+        menuEl.addEventListener("click", () => {
+          btnEl.click();
+          setOpen(false);
+        });
+      }
+    };
+
+    bindAction("menuAutoResolveBtn", "autoResolveBtn");
+    bindAction("menuExportCsvBtn", "exportCsvBtn");
+    bindAction("menuResetDemoBtn", "resetBaselineBtn");
+  }
+})();
